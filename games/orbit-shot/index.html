@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Orbit Shot — Popply</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; }
+  body {
+    font-family:'Segoe UI', system-ui, -apple-system, 'Malgun Gothic', sans-serif;
+    background:linear-gradient(160deg,#0b1026 0%,#1b2350 45%,#3b2a6d 100%);
+    color:#fff; overflow:hidden; user-select:none; -webkit-user-select:none;
+    display:flex; flex-direction:column; align-items:center;
+  }
+  header {
+    width:100%; max-width:1100px; padding:10px 16px 6px;
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  }
+  .logo { font-size:26px; font-weight:800; letter-spacing:.5px;
+    background:linear-gradient(90deg,#ffd166,#ff7b9c,#7bdff2);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .logo small { font-size:12px; font-weight:600; color:#aab4e8; -webkit-text-fill-color:#aab4e8; margin-left:6px; letter-spacing:2px;}
+  .hud { display:flex; gap:8px; margin-left:auto; align-items:center; flex-wrap:wrap; }
+  .chip { background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.18);
+    border-radius:999px; padding:5px 13px; font-size:14px; font-weight:700; backdrop-filter:blur(4px); }
+  .chip .star-on { color:#ffd166; } .chip .star-off { color:rgba(255,255,255,.35); }
+  button {
+    font-family:inherit; font-weight:700; font-size:14px; color:#fff; cursor:pointer;
+    background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25);
+    border-radius:999px; padding:6px 15px; transition:background .15s, transform .1s;
+  }
+  button:hover { background:rgba(255,255,255,.24); }
+  button:active { transform:scale(.95); }
+  button.primary { background:linear-gradient(90deg,#ff7b9c,#ffb35c); border:none; color:#2a1030; font-size:16px; padding:11px 30px; }
+  #wrap { flex:1; width:100%; max-width:1100px; padding:4px 12px 12px; display:flex; align-items:center; justify-content:center; min-height:0; }
+  #stage { position:relative; width:100%; }
+  canvas { display:block; width:100%; border-radius:18px; box-shadow:0 18px 50px rgba(0,0,0,.5);
+    touch-action:none; cursor:crosshair; }
+  .overlay {
+    position:absolute; inset:0; border-radius:18px; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:14px; text-align:center; padding:20px;
+    background:rgba(10,13,38,.78); backdrop-filter:blur(5px); z-index:5;
+  }
+  .overlay.hidden { display:none; }
+  .overlay h1 { font-size:clamp(30px,6vw,52px); font-weight:800;
+    background:linear-gradient(90deg,#ffd166,#ff7b9c,#7bdff2);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .overlay h2 { font-size:clamp(24px,4.5vw,38px); font-weight:800; }
+  .overlay p { color:#c6cdf5; font-size:clamp(13px,2.4vw,16px); line-height:1.55; max-width:520px; }
+  .big-stars { font-size:52px; letter-spacing:8px; line-height:1; }
+  .big-stars .on { color:#ffd166; text-shadow:0 0 22px rgba(255,209,102,.8); display:inline-block; animation:pop .45s both; }
+  .big-stars .off { color:rgba(255,255,255,.22); display:inline-block; }
+  .big-stars .on:nth-child(2){animation-delay:.15s} .big-stars .on:nth-child(3){animation-delay:.3s}
+  @keyframes pop { 0%{transform:scale(0) rotate(-40deg)} 70%{transform:scale(1.35)} 100%{transform:scale(1)} }
+  .btn-row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+  #level-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; width:min(480px,90%); }
+  .lv-btn { aspect-ratio:1.25; border-radius:14px; font-size:19px; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:2px; padding:4px; }
+  .lv-btn .lv-stars { font-size:12px; letter-spacing:2px; color:#ffd166; }
+  .lv-btn .lv-stars .off { color:rgba(255,255,255,.25); }
+  .lv-btn.locked { opacity:.35; cursor:not-allowed; }
+  .lv-btn.cleared { background:linear-gradient(150deg,rgba(255,209,102,.35),rgba(255,123,156,.30)); }
+  #hint { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); z-index:4;
+    background:rgba(10,13,38,.65); padding:6px 16px; border-radius:999px; font-size:13px; color:#dfe5ff;
+    pointer-events:none; white-space:nowrap; transition:opacity .4s; }
+  @media (max-width:560px){ .logo{font-size:21px} .chip{font-size:12px;padding:4px 10px} button{font-size:12px;padding:5px 11px} }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">ORBIT SHOT<small>POPPLY</small></div>
+  <div class="hud">
+    <span class="chip" id="hud-level">Lv.1</span>
+    <span class="chip" id="hud-shots">🎯 3</span>
+    <span class="chip" id="hud-stars"></span>
+    <button id="btn-restart">↻ <span data-i18n="restart">다시 시작</span></button>
+    <button id="btn-levels">☰ <span data-i18n="levels">레벨</span></button>
+    <button id="btn-lang">EN</button>
+  </div>
+</header>
+
+<div id="wrap">
+  <div id="stage">
+    <canvas id="game" width="960" height="540"></canvas>
+    <div id="hint"></div>
+
+    <div class="overlay" id="ov-menu">
+      <h1>ORBIT SHOT</h1>
+      <p data-i18n="howto">드래그해서 조준하고 놓으면 발사! 중력과 반사를 이용해 별 3개를 모으고 포털에 공을 넣으세요.</p>
+      <div class="btn-row">
+        <button class="primary" id="btn-play" data-i18n="play">플레이</button>
+        <button id="btn-menu-levels" data-i18n="selectLevel">레벨 선택</button>
+      </div>
+      <p id="menu-progress" style="font-size:13px"></p>
+    </div>
+
+    <div class="overlay hidden" id="ov-levels">
+      <h2 data-i18n="selectLevel">레벨 선택</h2>
+      <div id="level-grid"></div>
+      <button id="btn-levels-back" data-i18n="back">돌아가기</button>
+    </div>
+
+    <div class="overlay hidden" id="ov-win">
+      <h2 data-i18n="clear">레벨 클리어!</h2>
+      <div class="big-stars" id="win-stars"></div>
+      <p id="win-msg"></p>
+      <div class="btn-row">
+        <button id="btn-win-retry" data-i18n="retry">다시 하기</button>
+        <button class="primary" id="btn-win-next" data-i18n="next">다음 레벨</button>
+        <button id="btn-win-menu" data-i18n="levels">레벨</button>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="ov-fail">
+      <h2 data-i18n="fail">발사 횟수 소진!</h2>
+      <p data-i18n="failMsg">궤적을 미리 보고 각도와 세기를 조절해보세요. 벽 반사가 열쇠일 때가 많습니다.</p>
+      <div class="btn-row">
+        <button class="primary" id="btn-fail-retry" data-i18n="retry">다시 하기</button>
+        <button id="btn-fail-menu" data-i18n="levels">레벨</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ================= Orbit Shot — Popply physics puzzle ================= */
+const W = 960, H = 540;
+const GRAV = 900;            // px/s^2
+const BALL_R = 14;
+const MAX_POWER = 980;       // px/s launch speed cap
+const REST = 0.72;           // restitution
+const STORE_KEY = 'orbitshot-progress-v1';
+
+const I18N = {
+  ko: { restart:'다시 시작', levels:'레벨', howto:'드래그해서 조준하고 놓으면 발사! 중력과 반사를 이용해 별 3개를 모으고 포털에 공을 넣으세요.',
+        play:'플레이', selectLevel:'레벨 선택', back:'돌아가기', clear:'레벨 클리어!', retry:'다시 하기', next:'다음 레벨',
+        fail:'발사 횟수 소진!', failMsg:'궤적을 미리 보고 각도와 세기를 조절해보세요. 벽 반사가 열쇠일 때가 많습니다.',
+        hint:'드래그해서 조준 → 놓으면 발사', level:'레벨', shots:'발사',
+        progress:(c,t,s)=>`클리어 ${c}/${t} · 모은 별 ★ ${s}/${t*3}`,
+        winMsg:(s,used)=>`별 ${s}개 획득 · ${used}번 만에 성공!`,
+        allClear:'🎉 모든 레벨을 클리어했습니다! 당신은 궤도의 달인!' },
+  en: { restart:'Restart', levels:'Levels', howto:'Drag to aim, release to shoot! Use gravity and bounces to grab 3 stars and land the ball in the portal.',
+        play:'Play', selectLevel:'Select Level', back:'Back', clear:'Level Clear!', retry:'Retry', next:'Next Level',
+        fail:'Out of shots!', failMsg:'Watch the trajectory preview and tune angle & power. Wall bounces are often the key.',
+        hint:'Drag to aim → release to shoot', level:'Level', shots:'Shots',
+        progress:(c,t,s)=>`Cleared ${c}/${t} · Stars ★ ${s}/${t*3}`,
+        winMsg:(s,used)=>`${s} star(s) · cleared in ${used} shot(s)!`,
+        allClear:'🎉 All levels cleared! You are an orbit master!' }
+};
+let lang = localStorage.getItem('orbitshot-lang') || 'ko';
+const t = () => I18N[lang];
+
+/* Level format: launcher[x,y], goal[x,y], stars[[x,y]x3],
+   platforms[[x,y,w,h]...], bumpers[[x,y,r]...], shots */
+const LEVELS = [
+  { l:[110,440], g:[850,440], s:[[380,300],[520,240],[680,300]], p:[[300,470,360,18]], b:[], shots:3 },
+  { l:[110,120], g:[850,460], s:[[330,220],[520,300],[700,380]], p:[[240,360,220,18],[560,220,220,18]], b:[], shots:3 },
+  { l:[110,460], g:[850,110], s:[[300,330],[480,250],[660,180]], p:[[210,400,200,18],[440,310,200,18],[670,220,200,18]], b:[], shots:3 },
+  { l:[480,470], g:[480,100], s:[[250,300],[480,250],[710,300]], p:[[140,380,240,18],[580,380,240,18],[290,190,150,18],[520,190,150,18]], b:[], shots:3 },
+  { l:[100,270], g:[860,270], s:[[330,150],[480,200],[630,390]], p:[[430,120,18,140],[430,300,18,140]], b:[[480,270,26]], shots:3 },
+  { l:[110,460], g:[850,460], s:[[280,210],[480,150],[680,210]], p:[[430,300,18,240]], b:[], shots:3 },
+  { l:[110,110], g:[850,110], s:[[300,300],[480,360],[660,300]], p:[[200,430,560,18],[430,200,100,18]], b:[[480,300,30]], shots:3 },
+  { l:[850,460], g:[110,460], s:[[680,220],[480,160],[280,220]], p:[[180,340,180,18],[600,340,180,18],[390,250,180,18]], b:[], shots:3 },
+  { l:[110,460], g:[830,130], s:[[260,300],[470,210],[700,300]], p:[[330,400,18,140],[600,260,18,140]], b:[[465,330,28]], shots:4 },
+  { l:[480,90],  g:[480,470], s:[[220,240],[740,240],[480,320]], p:[[120,360,260,18],[580,360,260,18],[330,200,300,18]], b:[], shots:3 },
+  { l:[110,270], g:[850,270], s:[[300,120],[480,420],[660,120]], p:[[240,240,140,18],[580,240,140,18]], b:[[480,270,34],[300,400,24],[660,400,24]], shots:4 },
+  { l:[110,460], g:[850,460], s:[[240,180],[480,300],[720,180]], p:[[200,330,160,18],[400,220,160,18],[600,330,160,18]], b:[], shots:3 },
+  { l:[110,110], g:[110,460], s:[[480,140],[700,270],[480,420]], p:[[300,240,360,18],[300,240,18,180]], b:[[760,140,26]], shots:4 },
+  { l:[850,110], g:[110,110], s:[[660,330],[480,400],[300,330]], p:[[180,470,600,18],[430,260,100,18]], b:[[480,150,28]], shots:3 },
+  { l:[110,460], g:[480,100], s:[[280,260],[680,260],[480,300]], p:[[620,380,240,18],[100,380,240,18],[330,190,300,18]], b:[[480,430,26]], shots:4 },
+  { l:[110,270], g:[850,110], s:[[320,420],[520,300],[720,180]], p:[[250,330,18,150],[470,210,18,150],[690,330,18,120]], b:[], shots:4 },
+  { l:[480,470], g:[110,100], s:[[700,330],[480,220],[260,140]], p:[[560,360,260,18],[140,260,260,18]], b:[[480,120,30],[760,140,24]], shots:4 },
+  { l:[110,460], g:[850,460], s:[[300,140],[480,90],[660,140]], p:[[240,300,140,18],[580,300,140,18],[410,390,140,18]], b:[[480,240,32]], shots:4 },
+  { l:[110,110], g:[850,460], s:[[280,420],[480,198],[680,140]], p:[[200,300,200,18],[560,300,200,18],[380,140,200,18],[380,440,200,18]], b:[[480,270,26]], shots:4 },
+  { l:[480,480], g:[480,80],  s:[[180,270],[780,270],[480,270]], p:[[90,380,220,18],[650,380,220,18],[90,160,220,18],[650,160,220,18],[300,300,150,18],[510,300,150,18]], b:[[350,190,26],[610,190,26],[180,90,22],[780,90,22]], shots:5 }
+];
+
+/* ---------------- progress ---------------- */
+let progress = { unlocked:1, stars:{} };
+try { const raw = localStorage.getItem(STORE_KEY); if (raw) progress = Object.assign(progress, JSON.parse(raw)); } catch(e) {}
+function saveProgress(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(progress)); } catch(e){} }
+
+/* ---------------- state ---------------- */
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+let levelIdx = 0, shotsLeft = 0, shotsUsed = 0;
+let starsGot = [false,false,false];
+let ball = null;              // {x,y,vx,vy,active,stillTime,age}
+let aiming = null;            // {x,y} current pointer in game coords
+let particles = [], trail = [];
+let screen = 'menu';          // menu | levels | play | win | fail
+let shake = 0, time = 0;
+let bgStars = Array.from({length:110},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.4,p:Math.random()*6.28}));
+
+function level(){ return LEVELS[levelIdx]; }
+function resetBall(){
+  const [lx,ly] = level().l;
+  ball = { x:lx, y:ly, vx:0, vy:0, active:false, still:0, age:0 };
+  trail = [];
+}
+function startLevel(i){
+  levelIdx = i;
+  shotsLeft = level().shots; shotsUsed = 0;
+  starsGot = [false,false,false];
+  particles = []; aiming = null;
+  resetBall();
+  showScreen('play');
+  updateHUD();
+}
+
+/* ---------------- physics step (shared by ball & preview) ---------------- */
+function stepBody(b, dt, lv, onBounce){
+  b.vy += GRAV * dt;
+  b.vx *= (1 - 0.06*dt); b.vy *= (1 - 0.02*dt);
+  b.x += b.vx * dt; b.y += b.vy * dt;
+  // walls
+  if (b.x < BALL_R){ b.x = BALL_R; if (b.vx<0){ b.vx = -b.vx*REST; onBounce && onBounce(b.x,b.y,Math.abs(b.vx)); } }
+  if (b.x > W-BALL_R){ b.x = W-BALL_R; if (b.vx>0){ b.vx = -b.vx*REST; onBounce && onBounce(b.x,b.y,Math.abs(b.vx)); } }
+  if (b.y < BALL_R){ b.y = BALL_R; if (b.vy<0){ b.vy = -b.vy*REST; onBounce && onBounce(b.x,b.y,Math.abs(b.vy)); } }
+  if (b.y > H-BALL_R){
+    b.y = H-BALL_R;
+    if (b.vy > 60){ b.vy = -b.vy*REST; onBounce && onBounce(b.x,b.y,Math.abs(b.vy)); }
+    else { b.vy = 0; b.vx *= (1 - 3.2*dt); if (Math.abs(b.vx) < 4) b.vx = 0; }
+  }
+  // platforms (AABB)
+  for (const [px,py,pw,ph] of lv.p){
+    const cx = Math.max(px, Math.min(b.x, px+pw));
+    const cy = Math.max(py, Math.min(b.y, py+ph));
+    const dx = b.x-cx, dy = b.y-cy, d2 = dx*dx+dy*dy;
+    if (d2 < BALL_R*BALL_R){
+      if (d2 > 0.001){
+        const d = Math.sqrt(d2), nx = dx/d, ny = dy/d;
+        b.x = cx + nx*BALL_R; b.y = cy + ny*BALL_R;
+        const vn = b.vx*nx + b.vy*ny;
+        if (vn < 0){
+          b.vx -= (1+REST)*vn*nx; b.vy -= (1+REST)*vn*ny;
+          b.vx *= 0.94; // tangential friction approx
+          if (Math.abs(vn) > 70) onBounce && onBounce(b.x,b.y,Math.abs(vn));
+          if (ny < -0.7 && Math.abs(b.vy) < 55) b.vy = 0; // settle on top
+        }
+      } else { // center inside: push up
+        b.y = py - BALL_R; if (b.vy > 0) b.vy = -b.vy*REST;
+      }
+    }
+  }
+  // bumpers (circles, extra bouncy)
+  for (const [bx,by,br] of lv.b){
+    const dx = b.x-bx, dy = b.y-by, rr = br+BALL_R, d2 = dx*dx+dy*dy;
+    if (d2 < rr*rr && d2 > 0.001){
+      const d = Math.sqrt(d2), nx = dx/d, ny = dy/d;
+      b.x = bx + nx*rr; b.y = by + ny*rr;
+      const vn = b.vx*nx + b.vy*ny;
+      if (vn < 0){
+        b.vx -= 1.92*vn*nx; b.vy -= 1.92*vn*ny; // restitution ~0.92
+        onBounce && onBounce(b.x,b.y,Math.abs(vn)+160);
+      }
+    }
+  }
+}
+
+/* ---------------- particles ---------------- */
+function burst(x,y,n,color,speed){
+  for (let i=0;i<n;i++){
+    const a = Math.random()*Math.PI*2, s = (0.3+Math.random()*0.7)*speed;
+    particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,life:0.55+Math.random()*0.5,age:0,r:2+Math.random()*3.2,color});
+  }
+}
+
+/* ---------------- game flow ---------------- */
+function shoot(vx,vy){
+  ball.vx = vx; ball.vy = vy; ball.active = true; ball.still = 0; ball.age = 0;
+  shotsLeft--; shotsUsed++;
+  burst(ball.x, ball.y, 14, '#7bdff2', 190);
+  updateHUD();
+}
+function endShot(){
+  if (screen !== 'play') return;
+  if (shotsLeft > 0){ resetBall(); }
+  else { showScreen('fail'); }
+}
+function winLevel(){
+  const got = starsGot.filter(Boolean).length;
+  const prev = progress.stars[levelIdx] || 0;
+  if (got > prev) progress.stars[levelIdx] = got;
+  progress.unlocked = Math.max(progress.unlocked, Math.min(LEVELS.length, levelIdx+2));
+  saveProgress();
+  burst(level().g[0], level().g[1], 70, '#ffd166', 340);
+  burst(level().g[0], level().g[1], 40, '#ff7b9c', 260);
+  shake = 6;
+  document.getElementById('win-stars').innerHTML =
+    [0,1,2].map(i=>`<span class="${i<got?'on':'off'}">★</span>`).join('');
+  const last = levelIdx === LEVELS.length-1;
+  document.getElementById('win-msg').textContent =
+    last ? t().allClear : t().winMsg(got, shotsUsed);
+  document.getElementById('btn-win-next').style.display = last ? 'none' : '';
+  setTimeout(()=>{ if (screen==='play') showScreen('win'); }, 650);
+  screen = 'winning';
+}
+
+function update(dt){
+  time += dt;
+  // particles always animate (win celebration behind overlay)
+  for (const p of particles){ p.age+=dt; p.vy+=420*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; }
+  particles = particles.filter(p=>p.age<p.life);
+  if (shake>0) shake = Math.max(0, shake - dt*22);
+  if ((screen!=='play' && screen!=='winning') || !ball || !ball.active) return;
+
+  const lv = level();
+  const sub = 3, sdt = dt/sub;
+  for (let i=0;i<sub;i++){
+    stepBody(ball, sdt, lv, (x,y,power)=>{
+      if (power>130){ burst(x,y,Math.min(16,power/28|0),'#a8c8ff',power*0.55); if(power>420) shake=Math.min(5,power/130); }
+    });
+    // stars
+    lv.s.forEach(([sx,sy],idx)=>{
+      if (!starsGot[idx] && Math.hypot(ball.x-sx,ball.y-sy) < BALL_R+17){
+        starsGot[idx]=true; burst(sx,sy,26,'#ffd166',240); updateHUD();
+      }
+    });
+    // goal
+    if (screen==='play' && Math.hypot(ball.x-lv.g[0], ball.y-lv.g[1]) < 30){
+      ball.active=false; winLevel(); return;
+    }
+  }
+  ball.age += dt;
+  trail.push({x:ball.x,y:ball.y});
+  if (trail.length>26) trail.shift();
+  const speed = Math.hypot(ball.vx,ball.vy);
+  if (speed < 38) ball.still += dt; else ball.still = 0;
+  if (screen==='play' && (ball.still > 0.65 || ball.age > 9)) endShot();
+}
+
+/* ---------------- drawing ---------------- */
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+function drawStar(x,y,r,fill,glow){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(Math.sin(time*2+x)*0.12);
+  if (glow){ ctx.shadowColor='rgba(255,209,102,.9)'; ctx.shadowBlur=16; }
+  ctx.beginPath();
+  for (let i=0;i<10;i++){
+    const rad = i%2? r*0.45 : r, a = -Math.PI/2 + i*Math.PI/5;
+    ctx[i?'lineTo':'moveTo'](Math.cos(a)*rad, Math.sin(a)*rad);
+  }
+  ctx.closePath(); ctx.fillStyle=fill; ctx.fill(); ctx.restore();
+}
+function aimVelocity(){
+  if (!aiming || !ball) return null;
+  let dx = aiming.x - ball.x, dy = aiming.y - ball.y;
+  const d = Math.hypot(dx,dy);
+  if (d < 14) return null;
+  const power = Math.min(d*3.1, MAX_POWER);
+  return { vx: dx/d*power, vy: dy/d*power, power };
+}
+function draw(){
+  ctx.save();
+  if (shake>0) ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+  const bg = ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,'#141b45'); bg.addColorStop(.55,'#232a63'); bg.addColorStop(1,'#3d2c72');
+  ctx.fillStyle=bg; ctx.fillRect(-10,-10,W+20,H+20);
+  for (const s of bgStars){
+    ctx.globalAlpha = .35+.4*Math.abs(Math.sin(time*1.4+s.p));
+    ctx.fillStyle='#dfe8ff'; ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,6.29); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  // ground glow
+  const gg = ctx.createLinearGradient(0,H-46,0,H);
+  gg.addColorStop(0,'rgba(123,223,242,0)'); gg.addColorStop(1,'rgba(123,223,242,.20)');
+  ctx.fillStyle=gg; ctx.fillRect(0,H-46,W,46);
+
+  const lv = level();
+  // platforms
+  for (const [px,py,pw,ph] of lv.p){
+    const g = ctx.createLinearGradient(px,py,px,py+ph);
+    g.addColorStop(0,'#8f7bff'); g.addColorStop(1,'#5a43c9');
+    ctx.fillStyle=g; roundRect(px,py,pw,ph,8); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.35)'; roundRect(px,py,pw,4,2); ctx.fill();
+  }
+  // bumpers
+  for (const [bx,by,br] of lv.b){
+    const pulse = 1+Math.sin(time*3.4+bx)*0.045;
+    const g = ctx.createRadialGradient(bx-br*.35,by-br*.35,br*.15,bx,by,br*pulse);
+    g.addColorStop(0,'#ffb3c8'); g.addColorStop(1,'#e84e7f');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(bx,by,br*pulse,0,6.29); ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.65)'; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.arc(bx,by,br*pulse*.62,0,6.29); ctx.stroke();
+  }
+  // goal portal
+  const [gx,gy] = lv.g;
+  const pr = 30+Math.sin(time*3)*3;
+  const pg = ctx.createRadialGradient(gx,gy,4,gx,gy,pr+16);
+  pg.addColorStop(0,'rgba(255,255,255,.95)'); pg.addColorStop(.4,'rgba(123,223,242,.75)'); pg.addColorStop(1,'rgba(123,223,242,0)');
+  ctx.fillStyle=pg; ctx.beginPath(); ctx.arc(gx,gy,pr+16,0,6.29); ctx.fill();
+  ctx.save(); ctx.translate(gx,gy); ctx.rotate(time*1.6);
+  ctx.strokeStyle='#bff3ff'; ctx.lineWidth=4; ctx.setLineDash([16,11]);
+  ctx.beginPath(); ctx.arc(0,0,pr,0,6.29); ctx.stroke(); ctx.restore();
+  ctx.fillStyle='#fff'; ctx.font='bold 13px sans-serif'; ctx.textAlign='center';
+  ctx.fillText('GOAL', gx, gy-pr-14);
+  // stars
+  lv.s.forEach(([sx,sy],i)=>{
+    const bob = Math.sin(time*2.4+i*2.1)*4;
+    if (starsGot[i]) drawStar(sx,sy+bob,15,'rgba(255,209,102,.18)',false);
+    else drawStar(sx,sy+bob,16,'#ffd166',true);
+  });
+  // launcher pad
+  const [lx,ly] = lv.l;
+  ctx.fillStyle='rgba(123,223,242,.25)';
+  ctx.beginPath(); ctx.ellipse(lx,ly+BALL_R+7,30,8,0,0,6.29); ctx.fill();
+  ctx.strokeStyle='rgba(123,223,242,.8)'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.ellipse(lx,ly+BALL_R+7,30,8,0,0,6.29); ctx.stroke();
+
+  // trajectory preview
+  const av = (screen==='play' && ball && !ball.active) ? aimVelocity() : null;
+  if (av){
+    const sim = {x:ball.x,y:ball.y,vx:av.vx,vy:av.vy};
+    for (let i=0;i<150;i++){
+      stepBody(sim, 1/60, lv, null);
+      if (i%4===0){
+        ctx.globalAlpha = Math.max(0, .9 - i/170);
+        ctx.fillStyle='#fff'; ctx.beginPath();
+        ctx.arc(sim.x,sim.y,4.4-i*0.016,0,6.29); ctx.fill();
+      }
+      if (Math.hypot(sim.x-gx,sim.y-gy)<30) break;
+    }
+    ctx.globalAlpha=1;
+    // power meter
+    const ratio = av.power/MAX_POWER;
+    ctx.fillStyle='rgba(255,255,255,.18)'; roundRect(ball.x-42,ball.y-52,84,9,5); ctx.fill();
+    ctx.fillStyle = ratio>.8 ? '#ff7b9c' : ratio>.5 ? '#ffb35c' : '#7bdff2';
+    roundRect(ball.x-42,ball.y-52,84*ratio,9,5); ctx.fill();
+  }
+  // trail
+  trail.forEach((p,i)=>{
+    ctx.globalAlpha = i/trail.length*0.4;
+    ctx.fillStyle='#7bdff2'; ctx.beginPath();
+    ctx.arc(p.x,p.y,BALL_R*(i/trail.length)*0.85,0,6.29); ctx.fill();
+  });
+  ctx.globalAlpha=1;
+  // ball
+  if (ball && screen!=='win'){
+    const bg2 = ctx.createRadialGradient(ball.x-5,ball.y-6,3,ball.x,ball.y,BALL_R+2);
+    bg2.addColorStop(0,'#ffffff'); bg2.addColorStop(.45,'#aee9ff'); bg2.addColorStop(1,'#3f9be0');
+    ctx.shadowColor='rgba(123,223,242,.85)'; ctx.shadowBlur=18;
+    ctx.fillStyle=bg2; ctx.beginPath(); ctx.arc(ball.x,ball.y,BALL_R,0,6.29); ctx.fill();
+    ctx.shadowBlur=0;
+    ctx.strokeStyle='rgba(255,255,255,.8)'; ctx.lineWidth=1.6;
+    ctx.beginPath(); ctx.arc(ball.x,ball.y,BALL_R-3.5,time*2,time*2+4.2); ctx.stroke();
+  }
+  // particles
+  for (const p of particles){
+    ctx.globalAlpha = 1-p.age/p.life;
+    ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,6.29); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  ctx.restore();
+}
+
+/* ---------------- UI ---------------- */
+const $ = id => document.getElementById(id);
+function showScreen(name){
+  screen = name;
+  $('ov-menu').classList.toggle('hidden', name!=='menu');
+  $('ov-levels').classList.toggle('hidden', name!=='levels');
+  $('ov-win').classList.toggle('hidden', name!=='win');
+  $('ov-fail').classList.toggle('hidden', name!=='fail');
+  $('hint').style.opacity = name==='play' ? 1 : 0;
+  if (name==='levels') buildLevelGrid();
+  if (name==='menu') updateMenuProgress();
+}
+function updateHUD(){
+  $('hud-level').textContent = `${t().level} ${levelIdx+1}/${LEVELS.length}`;
+  $('hud-shots').textContent = `🎯 ${shotsLeft}`;
+  $('hud-stars').innerHTML = starsGot.map(g=>
+    `<span class="${g?'star-on':'star-off'}">★</span>`).join('');
+  $('hint').textContent = t().hint;
+}
+function updateMenuProgress(){
+  const cleared = Object.keys(progress.stars).length;
+  const starSum = Object.values(progress.stars).reduce((a,b)=>a+b,0);
+  $('menu-progress').textContent = t().progress(cleared, LEVELS.length, starSum);
+}
+function buildLevelGrid(){
+  const grid = $('level-grid'); grid.innerHTML='';
+  LEVELS.forEach((_,i)=>{
+    const btn = document.createElement('button');
+    const locked = i >= progress.unlocked;
+    const st = progress.stars[i] || 0;
+    btn.className = 'lv-btn' + (locked?' locked':'') + (st?' cleared':'');
+    btn.innerHTML = locked ? '🔒' :
+      `<span>${i+1}</span><span class="lv-stars">${[0,1,2].map(k=>
+        k<st?'★':'<span class="off">★</span>').join('')}</span>`;
+    if (!locked) btn.onclick = ()=>startLevel(i);
+    grid.appendChild(btn);
+  });
+}
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const v = t()[el.dataset.i18n]; if (typeof v==='string') el.textContent = v;
+  });
+  $('btn-lang').textContent = lang==='ko' ? 'EN' : '한국어';
+  updateHUD(); updateMenuProgress();
+  if (screen==='levels') buildLevelGrid();
+}
+
+/* ---------------- input ---------------- */
+function toGame(e){
+  const r = canvas.getBoundingClientRect();
+  return { x:(e.clientX-r.left)/r.width*W, y:(e.clientY-r.top)/r.height*H };
+}
+canvas.addEventListener('pointerdown', e=>{
+  if (screen!=='play' || !ball || ball.active || shotsLeft<=0) return;
+  canvas.setPointerCapture(e.pointerId);
+  aiming = toGame(e);
+});
+canvas.addEventListener('pointermove', e=>{ if (aiming) aiming = toGame(e); });
+function releaseAim(){
+  if (!aiming) return;
+  const av = aimVelocity(); aiming = null;
+  if (av && screen==='play' && ball && !ball.active && shotsLeft>0) shoot(av.vx, av.vy);
+}
+canvas.addEventListener('pointerup', releaseAim);
+canvas.addEventListener('pointercancel', ()=>{ aiming=null; });
+window.addEventListener('keydown', e=>{
+  if (e.key==='r' || e.key==='R'){ if (screen==='play'||screen==='fail'||screen==='win') startLevel(levelIdx); }
+  if (e.key==='Escape') showScreen('menu');
+});
+
+/* buttons */
+$('btn-play').onclick = ()=> startLevel(Math.min(progress.unlocked-1, LEVELS.length-1));
+$('btn-menu-levels').onclick = ()=> showScreen('levels');
+$('btn-levels').onclick = ()=> showScreen('levels');
+$('btn-levels-back').onclick = ()=> showScreen('menu');
+$('btn-restart').onclick = ()=> startLevel(levelIdx);
+$('btn-win-retry').onclick = ()=> startLevel(levelIdx);
+$('btn-fail-retry').onclick = ()=> startLevel(levelIdx);
+$('btn-win-next').onclick = ()=> startLevel(Math.min(levelIdx+1, LEVELS.length-1));
+$('btn-win-menu').onclick = ()=> showScreen('levels');
+$('btn-fail-menu').onclick = ()=> showScreen('levels');
+$('btn-lang').onclick = ()=>{
+  lang = lang==='ko' ? 'en' : 'ko';
+  localStorage.setItem('orbitshot-lang', lang);
+  applyLang();
+};
+
+/* responsive: keep 16:9 within viewport */
+function fit(){
+  const stage = $('stage');
+  const availW = Math.min(1100, window.innerWidth-24);
+  const availH = window.innerHeight - document.querySelector('header').offsetHeight - 30;
+  const w = Math.max(300, Math.min(availW, availH*16/9));
+  stage.style.width = w+'px';
+  canvas.style.height = (w*9/16)+'px';
+}
+window.addEventListener('resize', fit);
+
+/* ---------------- main loop ---------------- */
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(0.033, (now-last)/1000); last = now;
+  update(dt); draw();
+  requestAnimationFrame(frame);
+}
+resetBall(); applyLang(); fit(); showScreen('menu');
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

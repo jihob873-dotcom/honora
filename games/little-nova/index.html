@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LITTLE NOVA — 작은 행성 키우기</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root{
+    --bg:#070b1d; --panel:rgba(20,28,58,.82); --panel2:rgba(30,40,80,.9);
+    --line:rgba(130,160,255,.22); --txt:#eef2ff; --dim:#9fb0dd;
+    --acc:#ffd166; --acc2:#7ee8fa; --good:#7bf1a8; --bad:#ff8fa3;
+  }
+  html,body{ height:100%; }
+  body{
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    background:radial-gradient(1200px 800px at 70% -10%, #1b2a5e 0%, var(--bg) 55%) fixed, var(--bg);
+    color:var(--txt); overflow-x:hidden; user-select:none; -webkit-user-select:none;
+  }
+  #stars{ position:fixed; inset:0; pointer-events:none; z-index:0; }
+  .star{ position:absolute; border-radius:50%; background:#fff; animation:twinkle 3s infinite ease-in-out; }
+  @keyframes twinkle{ 0%,100%{opacity:.25} 50%{opacity:1} }
+  header{
+    position:relative; z-index:2; display:flex; align-items:center; gap:12px;
+    padding:14px 18px 6px; max-width:1180px; margin:0 auto;
+  }
+  header h1{ font-size:26px; letter-spacing:3px; font-weight:900;
+    background:linear-gradient(90deg,#ffe9a8,#ffd166,#7ee8fa); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  header .sub{ color:var(--dim); font-size:13px; }
+  .spacer{ flex:1; }
+  .hbtn{ background:var(--panel); border:1px solid var(--line); color:var(--txt);
+    border-radius:999px; padding:7px 14px; font-size:13px; cursor:pointer; }
+  .hbtn:hover{ background:var(--panel2); }
+  main{ position:relative; z-index:1; max-width:1180px; margin:0 auto; padding:10px 14px 30px;
+    display:grid; grid-template-columns:minmax(320px,5fr) 6fr; gap:16px; align-items:start; }
+  @media (max-width:820px){ main{ grid-template-columns:1fr; } }
+  .card{ background:var(--panel); border:1px solid var(--line); border-radius:20px;
+    padding:18px; backdrop-filter:blur(6px); box-shadow:0 12px 40px rgba(0,0,0,.35); }
+  #resBox{ text-align:center; }
+  #resName{ color:var(--dim); font-size:13px; letter-spacing:2px; }
+  #resAmt{ font-size:44px; font-weight:900; color:var(--acc); line-height:1.15; text-shadow:0 0 24px rgba(255,209,102,.35); }
+  #resRate{ color:var(--acc2); font-size:15px; font-weight:700; }
+  #coreLine{ color:var(--dim); font-size:13px; margin-top:4px; }
+  #coreLine b{ color:#ffb3ff; }
+  #stage{ position:relative; height:360px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  #orbit{ position:absolute; width:300px; height:300px; border:1.5px dashed rgba(126,232,250,.35);
+    border-radius:50%; animation:spin 26s linear infinite; }
+  #orbit2{ position:absolute; width:238px; height:238px; border:1px dotted rgba(255,209,102,.3);
+    border-radius:50%; animation:spinR 18s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg);} }
+  @keyframes spinR{ to{ transform:rotate(-360deg);} }
+  .moon{ position:absolute; border-radius:50%; box-shadow:inset -4px -4px 8px rgba(0,0,0,.45), 0 0 10px rgba(255,255,255,.25); }
+  #planet{
+    position:relative; width:190px; height:190px; border-radius:50%; cursor:pointer; touch-action:manipulation;
+    background:
+      radial-gradient(circle at 32% 30%, rgba(255,255,255,.55), rgba(255,255,255,0) 42%),
+      radial-gradient(circle at 68% 72%, rgba(0,0,0,.35), rgba(0,0,0,0) 55%),
+      linear-gradient(145deg,#5eead4 0%, #38bdf8 38%, #6366f1 72%, #a855f7 100%);
+    box-shadow:0 0 60px rgba(99,102,241,.55), 0 0 130px rgba(56,189,248,.3), inset -22px -18px 46px rgba(0,0,0,.4);
+    transition:transform .08s ease;
+  }
+  #planet:active{ transform:scale(.955); }
+  .crater{ position:absolute; border-radius:50%; background:rgba(255,255,255,.16);
+    box-shadow:inset 2px 3px 6px rgba(0,0,0,.3); }
+  .patch{ position:absolute; border-radius:46% 54% 60% 40%/55% 45% 55% 45%; opacity:0; transition:opacity 1.2s; }
+  #ring{ position:absolute; width:290px; height:74px; border-radius:50%; pointer-events:none;
+    border:10px solid rgba(255,209,102,.0); transform:rotate(-14deg); transition:border-color 1.2s; }
+  #clickHint{ text-align:center; color:var(--dim); font-size:13px; margin-top:2px; }
+  .floatNum{ position:absolute; font-weight:900; color:var(--acc); pointer-events:none; z-index:5;
+    text-shadow:0 2px 8px rgba(0,0,0,.6); animation:floatUp 1s ease-out forwards; }
+  @keyframes floatUp{ 0%{opacity:1; transform:translate(-50%,0) scale(1);} 100%{opacity:0; transform:translate(-50%,-92px) scale(1.18);} }
+  .particle{ position:absolute; border-radius:50%; pointer-events:none; z-index:4; }
+  #stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:14px; text-align:center; }
+  #stats div{ background:rgba(255,255,255,.05); border-radius:12px; padding:8px 4px; }
+  #stats .v{ font-weight:800; font-size:15px; }
+  #stats .k{ color:var(--dim); font-size:11px; margin-top:2px; }
+  .tabs{ display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
+  .tab{ flex:1; min-width:70px; padding:10px 4px; border-radius:12px; border:1px solid var(--line);
+    background:rgba(255,255,255,.04); color:var(--dim); font-weight:800; font-size:14px; cursor:pointer; position:relative; }
+  .tab.on{ background:linear-gradient(135deg,#3b4a8f,#5b3a8f); color:#fff; border-color:transparent; }
+  .tab .dot{ position:absolute; top:6px; right:8px; width:8px; height:8px; border-radius:50%; background:var(--acc); display:none; }
+  .tab .dot.show{ display:block; }
+  .buyMode{ display:flex; gap:6px; margin-bottom:10px; }
+  .buyMode button{ flex:1; padding:7px; border-radius:10px; border:1px solid var(--line);
+    background:transparent; color:var(--dim); font-weight:700; cursor:pointer; font-size:13px; }
+  .buyMode button.on{ background:var(--acc); color:#3a2a00; border-color:transparent; }
+  .item{ display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+    background:rgba(255,255,255,.045); border:1px solid var(--line); border-radius:14px;
+    padding:11px 13px; margin-bottom:8px; color:var(--txt); cursor:pointer; transition:background .15s, transform .05s; }
+  .item:hover:not(:disabled){ background:rgba(255,255,255,.09); }
+  .item:active:not(:disabled){ transform:scale(.99); }
+  .item:disabled{ opacity:.45; cursor:not-allowed; }
+  .item .ico{ font-size:30px; width:44px; height:44px; display:flex; align-items:center; justify-content:center;
+    background:rgba(255,255,255,.07); border-radius:12px; flex:none; }
+  .item .mid{ flex:1; min-width:0; }
+  .item .name{ font-weight:800; font-size:15px; }
+  .item .desc{ color:var(--dim); font-size:12px; margin-top:1px; }
+  .item .right{ text-align:right; flex:none; }
+  .item .cost{ font-weight:900; color:var(--acc); font-size:15px; }
+  .item .cnt{ font-size:22px; font-weight:900; color:var(--acc2); }
+  .item .each{ color:var(--dim); font-size:11px; }
+  .upGrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
+  .up{ background:rgba(255,255,255,.045); border:1px solid var(--line); border-radius:14px;
+    padding:12px; color:var(--txt); cursor:pointer; text-align:left; }
+  .up:hover:not(:disabled){ background:rgba(255,255,255,.09); }
+  .up:disabled{ opacity:.45; cursor:not-allowed; }
+  .up .ico{ font-size:24px; }
+  .up .name{ font-weight:800; font-size:13.5px; margin:5px 0 2px; }
+  .up .desc{ color:var(--dim); font-size:11.5px; min-height:28px; }
+  .up .cost{ color:var(--acc); font-weight:900; font-size:13px; margin-top:5px; }
+  .ach{ display:flex; gap:11px; align-items:center; padding:10px 12px; border-radius:13px;
+    background:rgba(255,255,255,.04); border:1px solid var(--line); margin-bottom:7px; }
+  .ach.locked{ opacity:.42; filter:grayscale(.8); }
+  .ach .ico{ font-size:26px; }
+  .ach .name{ font-weight:800; font-size:14px; }
+  .ach .desc{ color:var(--dim); font-size:12px; }
+  .ach .bonus{ margin-left:auto; color:var(--good); font-weight:800; font-size:12px; flex:none; }
+  #prestigeBox{ text-align:center; padding:8px 4px; }
+  #prestigeBox .big{ font-size:34px; font-weight:900; color:#ffb3ff; }
+  #prestigeBtn{ margin-top:14px; width:100%; padding:15px; border:none; border-radius:14px; cursor:pointer;
+    font-size:16px; font-weight:900; color:#2b0a33;
+    background:linear-gradient(135deg,#ffb3ff,#c084fc,#7ee8fa); }
+  #prestigeBtn:disabled{ opacity:.4; cursor:not-allowed; }
+  .note{ color:var(--dim); font-size:12.5px; line-height:1.65; }
+  #toast{ position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(80px);
+    background:#1e2a55; border:1px solid var(--line); color:var(--txt); padding:12px 20px;
+    border-radius:999px; font-weight:700; font-size:14px; z-index:50; opacity:0; transition:.35s;
+    box-shadow:0 10px 34px rgba(0,0,0,.5); max-width:92vw; text-align:center; }
+  #toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  .modalWrap{ position:fixed; inset:0; background:rgba(3,6,20,.72); z-index:60;
+    display:none; align-items:center; justify-content:center; padding:18px; }
+  .modalWrap.show{ display:flex; }
+  .modal{ background:#141d42; border:1px solid var(--line); border-radius:22px; padding:28px 24px;
+    max-width:420px; width:100%; text-align:center; box-shadow:0 24px 70px rgba(0,0,0,.6); }
+  .modal h2{ font-size:22px; margin-bottom:10px; }
+  .modal .amt{ font-size:36px; font-weight:900; color:var(--acc); margin:12px 0; }
+  .modal button{ width:100%; padding:14px; border:none; border-radius:13px; cursor:pointer;
+    font-size:15px; font-weight:900; background:linear-gradient(135deg,#ffd166,#ffb347); color:#3a2a00; margin-top:14px; }
+  .modal .ghost{ background:transparent; border:1px solid var(--line); color:var(--dim); }
+  footer{ position:relative; z-index:1; text-align:center; color:var(--dim); font-size:12px; padding:0 14px 26px; }
+</style>
+</head>
+<body>
+<div id="stars"></div>
+<header>
+  <div>
+    <h1>LITTLE NOVA</h1>
+    <div class="sub" id="tagline"></div>
+  </div>
+  <div class="spacer"></div>
+  <button class="hbtn" id="langBtn">EN</button>
+  <button class="hbtn" id="saveBtn"></button>
+</header>
+
+<main>
+  <section class="card">
+    <div id="resBox">
+      <div id="resName"></div>
+      <div id="resAmt">0</div>
+      <div id="resRate"></div>
+      <div id="coreLine"></div>
+    </div>
+    <div id="stage">
+      <div id="orbit"></div>
+      <div id="orbit2"></div>
+      <div id="ring"></div>
+      <div id="planet"></div>
+    </div>
+    <div id="clickHint"></div>
+    <div id="stats">
+      <div><div class="v" id="stClick">1</div><div class="k" id="stClickK"></div></div>
+      <div><div class="v" id="stFac">0</div><div class="k" id="stFacK"></div></div>
+      <div><div class="v" id="stAch">0</div><div class="k" id="stAchK"></div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="tabs">
+      <button class="tab on" data-tab="fac"><span class="tabLbl"></span><span class="dot"></span></button>
+      <button class="tab" data-tab="up"><span class="tabLbl"></span><span class="dot"></span></button>
+      <button class="tab" data-tab="ach"><span class="tabLbl"></span><span class="dot"></span></button>
+      <button class="tab" data-tab="pre"><span class="tabLbl"></span><span class="dot"></span></button>
+    </div>
+    <div id="pane-fac">
+      <div class="buyMode" id="buyMode">
+        <button data-n="1" class="on">×1</button><button data-n="10">×10</button><button data-n="100">×100</button>
+      </div>
+      <div id="facList"></div>
+    </div>
+    <div id="pane-up" style="display:none"><div class="upGrid" id="upGrid"></div>
+      <p class="note" id="upNote" style="margin-top:10px"></p></div>
+    <div id="pane-ach" style="display:none"><div id="achList"></div></div>
+    <div id="pane-pre" style="display:none">
+      <div id="prestigeBox">
+        <div style="font-size:44px">🌌</div>
+        <div class="big" id="preGain">+0</div>
+        <div class="note" id="preDesc"></div>
+        <button id="prestigeBtn"></button>
+        <p class="note" id="preNote" style="margin-top:12px"></p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+
+<div id="toast"></div>
+<div class="modalWrap" id="offlineModal">
+  <div class="modal">
+    <div style="font-size:42px">🌙</div>
+    <h2 id="offTitle"></h2>
+    <p class="note" id="offDesc"></p>
+    <div class="amt" id="offAmt"></div>
+    <button id="offOk"></button>
+  </div>
+</div>
+<div class="modalWrap" id="prestigeModal">
+  <div class="modal">
+    <div style="font-size:42px">💥</div>
+    <h2 id="pmTitle"></h2>
+    <p class="note" id="pmDesc"></p>
+    <div class="amt" id="pmAmt"></div>
+    <button id="pmOk"></button>
+    <button class="ghost" id="pmCancel"></button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= LITTLE NOVA — idle planet grower ================= */
+const SAVE_KEY = "little-nova-save-v1";
+const COST_GROWTH = 1.15;
+
+const FACILITIES = [
+  { id:"meteor",  ico:"☄️", base:15,        rate:0.2,     ko:"운석 채굴기",   en:"Meteor Miner" },
+  { id:"comet",   ico:"🪁", base:120,       rate:1.2,     ko:"혜성 그물",     en:"Comet Net" },
+  { id:"moon",    ico:"🌕", base:1300,      rate:8,       ko:"달 기지",       en:"Moon Base" },
+  { id:"asteroid",ico:"🪨", base:14000,     rate:47,      ko:"소행성 광산",   en:"Asteroid Mine" },
+  { id:"sail",    ico:"⛵", base:170000,    rate:260,     ko:"태양 돛 함대",  en:"Solar Sail Fleet" },
+  { id:"station", ico:"🛰️", base:2.2e6,     rate:1400,    ko:"궤도 정거장",   en:"Orbit Station" },
+  { id:"nebula",  ico:"🌫️", base:3.2e7,     rate:7800,    ko:"성운 수집기",   en:"Nebula Collector" },
+  { id:"hole",    ico:"🕳️", base:5.1e8,     rate:44000,   ko:"블랙홀 엔진",   en:"Black Hole Engine" },
+  { id:"trade",   ico:"🚀", base:8.5e9,     rate:260000,  ko:"은하 무역소",   en:"Galaxy Trade Hub" },
+  { id:"gate",    ico:"🌀", base:1.6e11,    rate:1.6e6,   ko:"차원 게이트",   en:"Dimension Gate" },
+];
+
+/* 업그레이드: type click|fac|all|offline, fac=시설 id, need=해금 조건 {kind, val} */
+const UPGRADES = [
+  { id:"c1", ico:"👆", cost:100,     type:"click", mult:2, need:{kind:"clicks",val:25},
+    ko:"단단한 손가락", en:"Sturdy Finger", dko:"클릭 생산 ×2", den:"Click power ×2" },
+  { id:"c2", ico:"🧤", cost:5000,    type:"click", mult:2, need:{kind:"clicks",val:150},
+    ko:"중력 장갑", en:"Gravity Glove", dko:"클릭 생산 ×2", den:"Click power ×2" },
+  { id:"c3", ico:"🔨", cost:250000,  type:"click", mult:2, need:{kind:"clicks",val:600},
+    ko:"행성 해머", en:"Planet Hammer", dko:"클릭 생산 ×2", den:"Click power ×2" },
+  { id:"c4", ico:"⚡", cost:2.5e7,   type:"click", mult:3, need:{kind:"clicks",val:2000},
+    ko:"번개 손길", en:"Lightning Touch", dko:"클릭 생산 ×3", den:"Click power ×3" },
+  { id:"c5", ico:"🌠", cost:3e9,     type:"click", mult:3, need:{kind:"clicks",val:6000},
+    ko:"유성우 소환", en:"Meteor Shower", dko:"클릭 생산 ×3", den:"Click power ×3" },
+  { id:"f_meteor",  ico:"☄️", cost:1000,   type:"fac", fac:"meteor",   mult:2, need:{kind:"fac",fac:"meteor",val:10},
+    ko:"운석 강화 드릴", en:"Meteor Drill+", dko:"운석 채굴기 ×2", den:"Meteor Miner ×2" },
+  { id:"f_comet",   ico:"🪁", cost:12000,  type:"fac", fac:"comet",    mult:2, need:{kind:"fac",fac:"comet",val:10},
+    ko:"혜성 그물 확장", en:"Comet Net+", dko:"혜성 그물 ×2", den:"Comet Net ×2" },
+  { id:"f_moon",    ico:"🌕", cost:130000, type:"fac", fac:"moon",     mult:2, need:{kind:"fac",fac:"moon",val:10},
+    ko:"달 기지 증설", en:"Moon Base+", dko:"달 기지 ×2", den:"Moon Base ×2" },
+  { id:"f_asteroid",ico:"🪨", cost:1.4e6,  type:"fac", fac:"asteroid", mult:2, need:{kind:"fac",fac:"asteroid",val:10},
+    ko:"소행성 정제소", en:"Asteroid Refinery", dko:"소행성 광산 ×2", den:"Asteroid Mine ×2" },
+  { id:"f_sail",    ico:"⛵", cost:1.7e7,  type:"fac", fac:"sail",     mult:2, need:{kind:"fac",fac:"sail",val:10},
+    ko:"태양 돛 대형화", en:"Grand Sails", dko:"태양 돛 함대 ×2", den:"Solar Sail Fleet ×2" },
+  { id:"f_station", ico:"🛰️", cost:2.2e8,  type:"fac", fac:"station",  mult:2, need:{kind:"fac",fac:"station",val:10},
+    ko:"정거장 모듈 추가", en:"Station Modules", dko:"궤도 정거장 ×2", den:"Orbit Station ×2" },
+  { id:"f_nebula",  ico:"🌫️", cost:3.2e9,  type:"fac", fac:"nebula",   mult:2, need:{kind:"fac",fac:"nebula",val:10},
+    ko:"성운 압축기", en:"Nebula Compressor", dko:"성운 수집기 ×2", den:"Nebula Collector ×2" },
+  { id:"f_hole",    ico:"🕳️", cost:5.1e10, type:"fac", fac:"hole",     mult:2, need:{kind:"fac",fac:"hole",val:10},
+    ko:"사건의 지평선 제어", en:"Horizon Control", dko:"블랙홀 엔진 ×2", den:"Black Hole Engine ×2" },
+  { id:"f_trade",   ico:"🚀", cost:8.5e11, type:"fac", fac:"trade",    mult:2, need:{kind:"fac",fac:"trade",val:10},
+    ko:"은하 항로 개척", en:"Galaxy Routes", dko:"은하 무역소 ×2", den:"Galaxy Trade Hub ×2" },
+  { id:"f_gate",    ico:"🌀", cost:1.6e13, type:"fac", fac:"gate",     mult:2, need:{kind:"fac",fac:"gate",val:10},
+    ko:"차원 안정화", en:"Dimension Stabilizer", dko:"차원 게이트 ×2", den:"Dimension Gate ×2" },
+  { id:"a1", ico:"🌟", cost:1e6,   type:"all", mult:1.5, need:{kind:"facTotal",val:50},
+    ko:"별빛 축복", en:"Starlight Blessing", dko:"모든 생산 ×1.5", den:"All production ×1.5" },
+  { id:"a2", ico:"💫", cost:1e9,   type:"all", mult:2,   need:{kind:"facTotal",val:150},
+    ko:"은하 공명", en:"Galaxy Resonance", dko:"모든 생산 ×2", den:"All production ×2" },
+  { id:"a3", ico:"🔮", cost:1e12,  type:"all", mult:2,   need:{kind:"facTotal",val:300},
+    ko:"우주 의식 각성", en:"Cosmic Awakening", dko:"모든 생산 ×2", den:"All production ×2" },
+  { id:"o1", ico:"🌙", cost:50000, type:"offline", mult:2, need:{kind:"earned",val:20000},
+    ko:"꿈속 채굴", en:"Dream Mining", dko:"오프라인 수익 효율 25%→50%", den:"Offline efficiency 25%→50%" },
+  { id:"o2", ico:"🛌", cost:5e8,   type:"offline", mult:1.5, need:{kind:"earned",val:1e8},
+    ko:"깊은 잠의 힘", en:"Deep Sleep Power", dko:"오프라인 수익 효율 50%→75%", den:"Offline efficiency 50%→75%" },
+];
+
+const ACHIEVEMENTS = [
+  { id:"a_click100",  ico:"👆", kind:"clicks",   val:100,   ko:"첫 두드림",     en:"First Taps" },
+  { id:"a_click1000", ico:"🖐️", kind:"clicks",   val:1000,  ko:"행성 두드리기 달인", en:"Planet Tapper" },
+  { id:"a_click10000",ico:"🔥", kind:"clicks",   val:10000, ko:"손가락에 불났다", en:"Fingers on Fire" },
+  { id:"a_earn1k",    ico:"✨", kind:"earned",   val:1e3,   ko:"반짝이기 시작",  en:"Starting to Sparkle" },
+  { id:"a_earn1m",    ico:"💎", kind:"earned",   val:1e6,   ko:"백만 스타더스트", en:"Million Stardust" },
+  { id:"a_earn1b",    ico:"👑", kind:"earned",   val:1e9,   ko:"십억의 행성",    en:"Billion Planet" },
+  { id:"a_earn1t",    ico:"🏆", kind:"earned",   val:1e12,  ko:"조 단위 문명",   en:"Trillion Civilization" },
+  { id:"a_fac10",     ico:"🏭", kind:"facTotal", val:10,    ko:"작은 기지",      en:"Small Outpost" },
+  { id:"a_fac50",     ico:"🏙️", kind:"facTotal", val:50,    ko:"궤도 도시",      en:"Orbital City" },
+  { id:"a_fac150",    ico:"🌆", kind:"facTotal", val:150,   ko:"행성 제국",      en:"Planetary Empire" },
+  { id:"a_fac300",    ico:"🌌", kind:"facTotal", val:300,   ko:"은하 연방",      en:"Galaxy Federation" },
+  { id:"a_rate100",   ico:"⏩", kind:"rate",     val:100,   ko:"초당 100",       en:"100 per Second" },
+  { id:"a_rate100k",  ico:"🚄", kind:"rate",     val:1e5,   ko:"초당 10만",      en:"100K per Second" },
+  { id:"a_rate10m",   ico:"🛸", kind:"rate",     val:1e7,   ko:"초당 천만",      en:"10M per Second" },
+  { id:"a_pre1",      ico:"💥", kind:"prestiges",val:1,     ko:"첫 번째 폭발",   en:"First Supernova" },
+  { id:"a_pre5",      ico:"♾️", kind:"prestiges",val:5,     ko:"끝없는 순환",    en:"Endless Cycle" },
+];
+const ACH_BONUS_EACH = 0.02; /* 업적 1개당 전체 생산 +2% */
+
+const I18N = {
+  ko:{ tagline:"작은 행성 키우기 · 클릭해서 별가루를 모으세요", res:"✨ 스타더스트", perSec:"초당",
+    core:"노바 코어", coreBonus:"생산 보너스", clickHint:"행성을 눌러 스타더스트를 모으세요",
+    tabs:{fac:"시설",up:"업그레이드",ach:"업적",pre:"환생"},
+    stClick:"클릭당", stFac:"시설 수", stAch:"업적",
+    save:"💾 저장", saved:"저장했어요", achGet:"🏅 업적 달성!",
+    upNote:"조건을 채우면 새 업그레이드가 나타나요. 업적 1개마다 전체 생산 +2%.",
+    achBonus:"+2% 생산", achLocked:"미달성",
+    preDesc:"행성을 폭발시켜 노바 코어를 얻으세요. 코어 1개마다 모든 생산 +5% (영구).",
+    preBtn:"💥 환생하기", preNote:"스타더스트·시설·업그레이드는 초기화되지만 노바 코어와 업적은 남아요. 이번 생에서 모은 스타더스트가 많을수록 코어를 더 받아요.",
+    preNeed:"코어를 얻으려면 이번 생 누적 1M 스타더스트가 필요해요",
+    pmTitle:"정말 환생할까요?", pmDesc:"행성이 폭발하고 새 행성에서 다시 시작해요. 받는 노바 코어:",
+    pmOk:"환생하기", pmCancel:"취소", preDone:"🌌 환생 완료! 노바 코어 +",
+    offTitle:"다녀오셨네요!", offDesc:"자리를 비운 동안 행성이 모아둔 스타더스트예요.",
+    offOk:"받기", foot:"LITTLE NOVA · Popply — 자동 저장돼요. 오프라인 수익은 최대 8시간까지 쌓여요.",
+    each:"개당", total:"합계", buy:"구매" },
+  en:{ tagline:"Grow a tiny planet · Click to gather stardust", res:"✨ STARDUST", perSec:"per sec",
+    core:"Nova Cores", coreBonus:"production bonus", clickHint:"Tap the planet to gather stardust",
+    tabs:{fac:"Facilities",up:"Upgrades",ach:"Achievements",pre:"Prestige"},
+    stClick:"Per click", stFac:"Facilities", stAch:"Achievements",
+    save:"💾 Save", saved:"Saved", achGet:"🏅 Achievement!",
+    upNote:"New upgrades appear as you meet their conditions. Each achievement: +2% all production.",
+    achBonus:"+2% prod.", achLocked:"Locked",
+    preDesc:"Blow up your planet to gain Nova Cores. Each core: +5% all production, forever.",
+    preBtn:"💥 Prestige", preNote:"Stardust, facilities and upgrades reset; Nova Cores and achievements stay. More stardust earned this run = more cores.",
+    preNeed:"Earn 1M stardust this run to gain cores",
+    pmTitle:"Prestige now?", pmDesc:"Your planet explodes and you start over. Nova Cores gained:",
+    pmOk:"Prestige", pmCancel:"Cancel", preDone:"🌌 Prestiged! Nova Cores +",
+    offTitle:"Welcome back!", offDesc:"Your planet gathered this while you were away.",
+    offOk:"Collect", foot:"LITTLE NOVA · Popply — Auto-saves. Offline earnings cap at 8 hours.",
+    each:"each", total:"total", buy:"Buy" },
+};
+
+/* ================= 상태 ================= */
+function freshState(){
+  return { lang:"ko", dust:0, earnedRun:0, earnedTotal:0, clicks:0,
+    fac:{}, ups:{}, ach:{}, cores:0, prestiges:0, lastSeen:Date.now(), buyN:1 };
+}
+let S = freshState();
+FACILITIES.forEach(f=>{ if(!(f.id in S.fac)) S.fac[f.id]=0; });
+
+function load(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return 0;
+    const d = JSON.parse(raw), base = freshState();
+    for(const k in base) if(k in d) base[k]=d[k];
+    S = base;
+    FACILITIES.forEach(f=>{ if(!(f.id in S.fac)) S.fac[f.id]=0; });
+    return Math.max(0, (Date.now() - (S.lastSeen||Date.now()))/1000);
+  }catch(e){ return 0; }
+}
+function save(){
+  S.lastSeen = Date.now();
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){}
+}
+
+/* ================= 숫자 표기 ================= */
+const UNITS = ["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","UD","DD"];
+function fmt(n){
+  if(!isFinite(n)) return "∞";
+  if(n < 1000) return (Math.floor(n*10)/10).toString().replace(/\.0$/,"");
+  let u = 0;
+  while(n >= 1000 && u < UNITS.length-1){ n/=1000; u++; }
+  return (n>=100 ? n.toFixed(0) : n>=10 ? n.toFixed(1) : n.toFixed(2)).replace(/\.?0+$/,"") + UNITS[u];
+}
+
+/* ================= 계산 ================= */
+const facById = id => FACILITIES.find(f=>f.id===id);
+function facTotal(){ return FACILITIES.reduce((a,f)=>a+(S.fac[f.id]||0),0); }
+function achCount(){ return Object.keys(S.ach).length; }
+function globalMult(){
+  let m = 1 + S.cores*0.05;
+  m *= 1 + achCount()*ACH_BONUS_EACH;
+  UPGRADES.forEach(u=>{ if(u.type==="all" && S.ups[u.id]) m *= u.mult; });
+  return m;
+}
+function facMult(id){
+  let m = 1;
+  UPGRADES.forEach(u=>{ if(u.type==="fac" && u.fac===id && S.ups[u.id]) m *= u.mult; });
+  return m;
+}
+function facRate(f){ return f.rate * facMult(f.id) * globalMult(); }
+function totalRate(){ return FACILITIES.reduce((a,f)=>a + facRate(f)*(S.fac[f.id]||0), 0); }
+function clickPower(){
+  let p = 1;
+  UPGRADES.forEach(u=>{ if(u.type==="click" && S.ups[u.id]) p *= u.mult; });
+  return p * globalMult();
+}
+function offlineEff(){
+  let e = 0.25;
+  if(S.ups["o1"]) e = 0.5;
+  if(S.ups["o2"]) e = 0.75;
+  return e;
+}
+/* n개 구매 비용 (등비수열) */
+function bulkCost(f, n){
+  const owned = S.fac[f.id]||0;
+  const first = f.base * Math.pow(COST_GROWTH, owned);
+  return first * (Math.pow(COST_GROWTH, n)-1) / (COST_GROWTH-1);
+}
+function prestigeGain(){
+  if(S.earnedRun < 1e6) return 0;
+  return Math.floor(5 * Math.sqrt(S.earnedRun/1e6));
+}
+function statVal(kind, fac){
+  if(kind==="clicks") return S.clicks;
+  if(kind==="earned") return S.earnedTotal;
+  if(kind==="facTotal") return facTotal();
+  if(kind==="fac") return S.fac[fac]||0;
+  if(kind==="rate") return totalRate();
+  if(kind==="prestiges") return S.prestiges;
+  return 0;
+}
+function needMet(need){ return statVal(need.kind, need.fac) >= need.val; }
+
+/* ================= 액션 ================= */
+function gain(amount){ S.dust += amount; S.earnedRun += amount; S.earnedTotal += amount; }
+function doClick(x, y){
+  const p = clickPower();
+  gain(p); S.clicks++;
+  spawnFloat(x, y, "+"+fmt(p));
+  spawnParticles(x, y);
+  checkAchievements();
+  renderDynamic();
+}
+function buyFac(id){
+  const f = facById(id), n = S.buyN, cost = bulkCost(f, n);
+  if(S.dust < cost) return false;
+  S.dust -= cost; S.fac[id] = (S.fac[id]||0) + n;
+  checkAchievements(); renderAll(); save();
+  return true;
+}
+function buyUp(id){
+  const u = UPGRADES.find(v=>v.id===id);
+  if(!u || S.ups[id] || !needMet(u.need) || S.dust < u.cost) return false;
+  S.dust -= u.cost; S.ups[id] = true;
+  renderAll(); save();
+  return true;
+}
+function doPrestige(){
+  const g = prestigeGain();
+  if(g <= 0) return false;
+  S.cores += g; S.prestiges++;
+  S.dust = 0; S.earnedRun = 0;
+  FACILITIES.forEach(f=>S.fac[f.id]=0);
+  S.ups = {};
+  checkAchievements(); renderAll(); save();
+  return g;
+}
+function checkAchievements(){
+  let changed = false;
+  ACHIEVEMENTS.forEach(a=>{
+    if(!S.ach[a.id] && statVal(a.kind) >= a.val){
+      S.ach[a.id] = true; changed = true;
+      toast(t().achGet + " " + (S.lang==="ko"?a.ko:a.en));
+    }
+  });
+  if(changed) renderAch();
+}
+
+/* ================= 렌더링 ================= */
+const $ = id => document.getElementById(id);
+const t = () => I18N[S.lang];
+let curTab = "fac";
+
+function renderStatic(){
+  const L = t();
+  document.documentElement.lang = S.lang;
+  $("tagline").textContent = L.tagline;
+  $("resName").textContent = L.res;
+  $("clickHint").textContent = L.clickHint;
+  $("stClickK").textContent = L.stClick;
+  $("stFacK").textContent = L.stFac;
+  $("stAchK").textContent = L.stAch;
+  $("saveBtn").textContent = L.save;
+  $("langBtn").textContent = S.lang==="ko" ? "EN" : "한국어";
+  $("upNote").textContent = L.upNote;
+  $("preDesc").textContent = L.preDesc;
+  $("preNote").textContent = L.preNote;
+  $("prestigeBtn").textContent = L.preBtn;
+  $("foot").textContent = L.foot;
+  document.querySelectorAll(".tab").forEach(tab=>{
+    tab.querySelector(".tabLbl").textContent = L.tabs[tab.dataset.tab];
+  });
+}
+function renderDynamic(){
+  const L = t(), rate = totalRate();
+  $("resAmt").textContent = fmt(S.dust);
+  $("resRate").textContent = fmt(rate) + " / " + L.perSec;
+  $("coreLine").innerHTML = S.cores>0
+    ? "💜 " + L.core + " <b>" + fmt(S.cores) + "</b> · " + L.coreBonus + " +" + fmt(S.cores*5) + "%" : "";
+  $("stClick").textContent = fmt(clickPower());
+  $("stFac").textContent = fmt(facTotal());
+  $("stAch").textContent = achCount() + "/" + ACHIEVEMENTS.length;
+  /* 구매 가능 표시 점 */
+  const canFac = FACILITIES.some(f=>S.dust >= bulkCost(f, S.buyN));
+  const canUp = UPGRADES.some(u=>!S.ups[u.id] && needMet(u.need) && S.dust >= u.cost);
+  document.querySelectorAll(".tab").forEach(tab=>{
+    const dot = tab.querySelector(".dot");
+    dot.classList.toggle("show",
+      (tab.dataset.tab==="fac" && canFac && curTab!=="fac") ||
+      (tab.dataset.tab==="up" && canUp && curTab!=="up") ||
+      (tab.dataset.tab==="pre" && prestigeGain()>0 && curTab!=="pre"));
+  });
+  /* 시설 버튼 활성 상태만 갱신 (전체 리렌더 없이) */
+  document.querySelectorAll("#facList .item").forEach((el,i)=>{
+    el.disabled = S.dust < bulkCost(FACILITIES[i], S.buyN);
+  });
+  document.querySelectorAll("#upGrid .up").forEach(el=>{
+    const u = UPGRADES.find(v=>v.id===el.dataset.id);
+    if(u) el.disabled = S.dust < u.cost;
+  });
+  if(curTab==="pre"){
+    const g = prestigeGain();
+    $("preGain").textContent = "+" + fmt(g) + " 💜";
+    $("prestigeBtn").disabled = g<=0;
+    $("prestigeBtn").textContent = g>0 ? t().preBtn : t().preNeed;
+  }
+  updatePlanet();
+}
+function renderFac(){
+  const L = t(), box = $("facList");
+  box.innerHTML = "";
+  FACILITIES.forEach(f=>{
+    const owned = S.fac[f.id]||0, cost = bulkCost(f, S.buyN);
+    const b = document.createElement("button");
+    b.className = "item"; b.disabled = S.dust < cost;
+    b.innerHTML =
+      '<span class="ico">'+f.ico+'</span>' +
+      '<span class="mid"><span class="name">'+(S.lang==="ko"?f.ko:f.en)+'</span>' +
+      '<div class="desc">'+fmt(facRate(f))+" / "+L.perSec+" · "+L.each+
+      (owned>0 ? " · "+L.total+" "+fmt(facRate(f)*owned)+"/s" : "")+'</div></span>' +
+      '<span class="right"><div class="cnt">'+owned+'</div>' +
+      '<div class="cost">✨ '+fmt(cost)+(S.buyN>1?" (×"+S.buyN+")":"")+'</div></span>';
+    b.addEventListener("click", ()=>buyFac(f.id));
+    box.appendChild(b);
+  });
+}
+function renderUp(){
+  const box = $("upGrid");
+  box.innerHTML = "";
+  UPGRADES.filter(u=>!S.ups[u.id] && needMet(u.need)).forEach(u=>{
+    const b = document.createElement("button");
+    b.className = "up"; b.dataset.id = u.id; b.disabled = S.dust < u.cost;
+    b.innerHTML = '<div class="ico">'+u.ico+'</div><div class="name">'+(S.lang==="ko"?u.ko:u.en)+
+      '</div><div class="desc">'+(S.lang==="ko"?u.dko:u.den)+'</div>'+
+      '<div class="cost">✨ '+fmt(u.cost)+'</div>';
+    b.addEventListener("click", ()=>buyUp(u.id));
+    box.appendChild(b);
+  });
+}
+function renderAch(){
+  const L = t(), box = $("achList");
+  box.innerHTML = "";
+  ACHIEVEMENTS.forEach(a=>{
+    const got = !!S.ach[a.id];
+    const d = document.createElement("div");
+    d.className = "ach" + (got?"":" locked");
+    const prog = Math.min(statVal(a.kind), a.val);
+    d.innerHTML = '<span class="ico">'+a.ico+'</span><span><div class="name">'+
+      (S.lang==="ko"?a.ko:a.en)+'</div><div class="desc">'+
+      (got ? "✓" : fmt(prog)+" / "+fmt(a.val))+'</div></span>'+
+      '<span class="bonus">'+L.achBonus+'</span>';
+    box.appendChild(d);
+  });
+}
+function renderAll(){ renderStatic(); renderFac(); renderUp(); renderAch(); renderDynamic(); }
+
+/* ================= 행성 연출 ================= */
+let planetBuilt = false;
+function buildPlanet(){
+  const p = $("planet");
+  [[38,52,26],[118,40,18],[86,118,32],[140,104,15],[52,132,13]].forEach(c=>{
+    const d=document.createElement("div"); d.className="crater";
+    d.style.cssText="left:"+c[0]+"px;top:"+c[1]+"px;width:"+c[2]+"px;height:"+c[2]+"px";
+    p.appendChild(d);
+  });
+  /* 대륙 패치: 시설이 늘수록 나타남 */
+  const patches = [
+    ["#4ade80",30,58,64,44],["#22c55e",104,84,58,40],["#a3e635",66,122,52,34],
+    ["#facc15",122,30,40,28],["#f472b6",24,116,38,28]];
+  patches.forEach((c,i)=>{
+    const d=document.createElement("div"); d.className="patch"; d.id="patch"+i;
+    d.style.cssText="background:"+c[0]+";left:"+c[1]+"px;top:"+c[2]+"px;width:"+c[3]+"px;height:"+c[4]+"px";
+    p.appendChild(d);
+  });
+  /* 달들 */
+  const moons = [
+    {orbit:"orbit", size:20, bg:"#e2e8f0", top:"-10px", left:"140px"},
+    {orbit:"orbit", size:14, bg:"#fda4af", bottom:"6px", left:"30px"},
+    {orbit:"orbit2", size:12, bg:"#fde68a", top:"20px", right:"-4px"},
+    {orbit:"orbit2", size:10, bg:"#93c5fd", bottom:"-4px", left:"90px"}];
+  moons.forEach((m,i)=>{
+    const d=document.createElement("div"); d.className="moon"; d.id="moon"+i;
+    d.style.cssText="width:"+m.size+"px;height:"+m.size+"px;background:"+m.bg+";display:none";
+    ["top","bottom","left","right"].forEach(k=>{ if(m[k]) d.style[k]=m[k]; });
+    $(m.orbit).appendChild(d);
+  });
+  /* 배경 별 */
+  const stars = $("stars");
+  for(let i=0;i<110;i++){
+    const s=document.createElement("div"); s.className="star";
+    const sz = Math.random()*2.2+0.6;
+    s.style.cssText="left:"+(Math.random()*100)+"%;top:"+(Math.random()*100)+
+      "%;width:"+sz+"px;height:"+sz+"px;animation-delay:"+(Math.random()*3)+"s";
+    stars.appendChild(s);
+  }
+  planetBuilt = true;
+}
+function updatePlanet(){
+  if(!planetBuilt) return;
+  const total = facTotal();
+  const scale = 1 + Math.min(0.34, Math.log10(1+total)*0.14);
+  $("planet").style.width = $("planet").style.height = Math.round(190*scale)+"px";
+  for(let i=0;i<5;i++){
+    const el = $("patch"+i);
+    if(el) el.style.opacity = total >= [5,25,60,120,220][i] ? "0.75" : "0";
+  }
+  for(let i=0;i<4;i++){
+    const el = $("moon"+i);
+    if(el) el.style.display = total >= [10,40,100,200][i] ? "block" : "none";
+  }
+  $("ring").style.borderColor = total>=80 ? "rgba(255,209,102,.55)" : "rgba(255,209,102,0)";
+}
+function spawnFloat(x, y, text){
+  const stage = $("stage"), r = stage.getBoundingClientRect();
+  const d = document.createElement("div");
+  d.className = "floatNum"; d.textContent = text;
+  d.style.left = (x-r.left)+"px"; d.style.top = (y-r.top-10)+"px";
+  d.style.fontSize = (19+Math.random()*9)+"px";
+  stage.appendChild(d);
+  setTimeout(()=>d.remove(), 1000);
+}
+function spawnParticles(x, y){
+  const stage = $("stage"), r = stage.getBoundingClientRect();
+  const colors = ["#ffd166","#7ee8fa","#ffb3ff","#ffffff"];
+  for(let i=0;i<7;i++){
+    const d = document.createElement("div");
+    d.className = "particle";
+    const sz = 4+Math.random()*5;
+    d.style.cssText = "width:"+sz+"px;height:"+sz+"px;background:"+colors[i%4]+
+      ";left:"+(x-r.left)+"px;top:"+(y-r.top)+"px";
+    stage.appendChild(d);
+    const ang = Math.random()*Math.PI*2, dist = 42+Math.random()*56;
+    d.animate([
+      { transform:"translate(-50%,-50%)", opacity:1 },
+      { transform:"translate("+(Math.cos(ang)*dist-50)+"%, "+(Math.sin(ang)*dist-90)+"px)", opacity:0 }
+    ], { duration:620+Math.random()*260, easing:"cubic-bezier(.2,.8,.3,1)" })
+    .onfinish = ()=>d.remove();
+  }
+}
+let toastTimer = null;
+function toast(msg){
+  const el = $("toast");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove("show"), 2600);
+}
+
+/* ================= 이벤트 ================= */
+$("planet").addEventListener("pointerdown", e=>{ e.preventDefault(); doClick(e.clientX, e.clientY); });
+document.querySelectorAll(".tab").forEach(tab=>{
+  tab.addEventListener("click", ()=>{
+    curTab = tab.dataset.tab;
+    document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on", x===tab));
+    ["fac","up","ach","pre"].forEach(k=>{ $("pane-"+k).style.display = k===curTab?"block":"none"; });
+    if(curTab==="ach") renderAch();
+    renderDynamic();
+  });
+});
+document.querySelectorAll("#buyMode button").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    S.buyN = parseInt(b.dataset.n, 10);
+    document.querySelectorAll("#buyMode button").forEach(x=>x.classList.toggle("on", x===b));
+    renderFac(); renderDynamic();
+  });
+});
+$("langBtn").addEventListener("click", ()=>{
+  S.lang = S.lang==="ko" ? "en" : "ko";
+  renderAll(); save();
+});
+$("saveBtn").addEventListener("click", ()=>{ save(); toast(t().saved); });
+$("prestigeBtn").addEventListener("click", ()=>{
+  const g = prestigeGain();
+  if(g<=0) return;
+  $("pmTitle").textContent = t().pmTitle;
+  $("pmDesc").textContent = t().pmDesc;
+  $("pmAmt").textContent = "+" + fmt(g) + " 💜";
+  $("pmOk").textContent = t().pmOk;
+  $("pmCancel").textContent = t().pmCancel;
+  $("prestigeModal").classList.add("show");
+});
+$("pmCancel").addEventListener("click", ()=>$("prestigeModal").classList.remove("show"));
+$("pmOk").addEventListener("click", ()=>{
+  $("prestigeModal").classList.remove("show");
+  const g = doPrestige();
+  if(g) toast(t().preDone + fmt(g));
+});
+$("offOk").addEventListener("click", ()=>$("offlineModal").classList.remove("show"));
+window.addEventListener("beforeunload", save);
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden) save(); });
+
+/* ================= 시작 ================= */
+buildPlanet();
+const awaySec = load();
+document.querySelectorAll("#buyMode button").forEach(x=>
+  x.classList.toggle("on", parseInt(x.dataset.n,10)===S.buyN));
+renderAll();
+if(awaySec > 120){
+  const capped = Math.min(awaySec, 8*3600);
+  const earned = totalRate() * capped * offlineEff();
+  if(earned >= 1){
+    gain(earned);
+    $("offTitle").textContent = t().offTitle;
+    $("offDesc").textContent = t().offDesc;
+    $("offAmt").textContent = "✨ " + fmt(earned);
+    $("offOk").textContent = t().offOk;
+    $("offlineModal").classList.add("show");
+    checkAchievements(); renderAll();
+  }
+}
+let lastTick = performance.now(), saveCounter = 0;
+setInterval(()=>{
+  const now = performance.now();
+  const dt = Math.min(2, (now-lastTick)/1000);
+  lastTick = now;
+  const r = totalRate();
+  if(r > 0){ gain(r*dt); }
+  renderDynamic();
+  if(++saveCounter >= 50){ saveCounter = 0; save(); checkAchievements(); }
+}, 100);
+
+/* 테스트/디버그 훅 */
+window.__nova = { get S(){return S;}, fmt, totalRate, clickPower, bulkCost,
+  prestigeGain, buyFac, buyUp, doPrestige, gain, facTotal, FACILITIES, UPGRADES, ACHIEVEMENTS };
+</script>
+</body>
+</html>

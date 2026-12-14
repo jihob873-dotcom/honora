@@ -3,67 +3,514 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HONORA — 정직하게 만든 게임</title>
-<meta name="description" content="HONORA는 정직하게 만든 브라우저 게임을 선보입니다. Orbit Shot, Little Nova.">
+<title>PIXENPLAY — 정직하게 만든 게임</title>
+<meta name="description" content="PIXENPLAY는 정직하게 만든 브라우저 게임을 선보입니다. Orbit Shot, Little Nova. 설치 없이 바로 플레이.">
 <style>
+:root{
+  --bg:#171a21; --bg2:#1b2838; --panel:#16202d; --panel2:#1e2c3d;
+  --text:#e5e9f0; --muted:#8f98a6; --accent:#66c0f4; --accent2:#1a9fff;
+  --green:#5c7e10; --green2:#a4d007; --orange:#ffb347; --line:rgba(255,255,255,.08);
+}
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:-apple-system,'Segoe UI','Malgun Gothic',sans-serif;background:linear-gradient(160deg,#0b1026,#141b3d 55%,#1d1440);color:#eef0ff;min-height:100vh}
-header{display:flex;justify-content:space-between;align-items:center;padding:20px 28px;max-width:1100px;margin:0 auto}
-.logo{font-size:26px;font-weight:800;letter-spacing:3px}
-.logo span{color:#ffb347}
-nav a{color:#b9c0e8;text-decoration:none;margin-left:20px;font-size:15px}
-nav a:hover{color:#fff}
-.hero{text-align:center;padding:56px 20px 40px}
-.hero h1{font-size:clamp(30px,6vw,52px);font-weight:800;line-height:1.25}
-.hero h1 em{font-style:normal;color:#ffb347}
-.hero p{margin-top:16px;color:#b9c0e8;font-size:17px}
-.games{max-width:1100px;margin:0 auto;padding:10px 20px 70px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
-.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:20px;overflow:hidden;transition:transform .2s,border-color .2s}
-.card:hover{transform:translateY(-4px);border-color:rgba(255,179,71,.6)}
-.thumb{height:190px;display:flex;align-items:center;justify-content:center;font-size:64px}
-.thumb.orbit{background:radial-gradient(circle at 30% 30%,#2b3a8f,#101736)}
-.thumb.nova{background:radial-gradient(circle at 70% 30%,#5b2a86,#160f33)}
-.body{padding:22px}
-.body h2{font-size:22px;margin-bottom:8px}
-.body p{color:#b9c0e8;font-size:15px;line-height:1.6;min-height:48px}
-.play{display:inline-block;margin-top:16px;background:#ffb347;color:#1a1206;font-weight:700;padding:12px 28px;border-radius:999px;text-decoration:none}
-.play:hover{background:#ffc06e}
-.tag{display:inline-block;font-size:12px;color:#ffb347;border:1px solid rgba(255,179,71,.5);border-radius:999px;padding:3px 10px;margin-bottom:10px}
-footer{text-align:center;padding:30px 20px 44px;color:#7c84b3;font-size:14px}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',-apple-system,'Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;background:#171a21;border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1200px;margin:0 auto;padding:0 20px;height:64px;display:flex;align-items:center;gap:36px}
+.logo{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800;letter-spacing:2.5px;white-space:nowrap}
+.logo .mark{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--accent2),#7b5cff);display:flex;align-items:center;justify-content:center;flex:none}
+.logo span{color:var(--accent)}
+.mainnav{display:flex;gap:26px;font-size:15px;font-weight:600}
+.mainnav a{color:#c7d5e0;padding:6px 2px;border-bottom:2px solid transparent;transition:color .15s,border-color .15s}
+.mainnav a:hover{color:#fff;border-bottom-color:var(--accent)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.lang-toggle{background:transparent;border:1px solid var(--line);color:#c7d5e0;border-radius:4px;padding:6px 12px;font-size:13px;font-weight:600;transition:background .15s,color .15s}
+.lang-toggle:hover{background:rgba(255,255,255,.08);color:#fff}
+
+/* ===== Sub nav (store bar) ===== */
+.storebar{background:linear-gradient(90deg,#3d6c8d,#2a475e 60%,#1b2838)}
+.storebar-in{max-width:1200px;margin:0 auto;padding:0 20px;height:44px;display:flex;align-items:center;gap:24px;font-size:14px;font-weight:600}
+.storebar a{color:#d6e6f2;opacity:.92;transition:opacity .15s}
+.storebar a:hover{opacity:1;color:#fff;text-shadow:0 0 8px rgba(102,192,244,.8)}
+.storebar .free{margin-left:auto;color:var(--green2);font-size:13px;letter-spacing:.4px}
+
+/* ===== Hero carousel ===== */
+.hero-wrap{background:radial-gradient(1200px 500px at 50% -10%,#2a475e 0%,var(--bg2) 55%,var(--bg) 100%);padding:34px 20px 10px}
+.hero{position:relative;max-width:1200px;margin:0 auto;border-radius:6px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .7s ease,visibility .7s}
+.slide.active{position:relative;opacity:1;visibility:visible}
+.slide a{display:grid;grid-template-columns:1.9fr 1fr;min-height:380px;background:var(--panel)}
+.slide-art{position:relative;overflow:hidden}
+.slide-art svg{position:absolute;inset:0;width:100%;height:100%}
+.slide-info{padding:34px 32px;display:flex;flex-direction:column;background:linear-gradient(180deg,#1e2c3d,#16202d)}
+.slide-info .kicker{font-size:12px;font-weight:700;letter-spacing:2px;color:var(--accent);text-transform:uppercase}
+.slide-info h2{font-size:38px;font-weight:800;margin:10px 0 12px;line-height:1.1}
+.slide-info p{color:#c7d5e0;font-size:15px;line-height:1.65}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0}
+.tag{font-size:12px;color:#b9d4e8;background:rgba(102,192,244,.16);border-radius:3px;padding:4px 9px}
+.slide-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.price{font-size:15px;color:var(--muted)}
+.price b{color:var(--green2);font-size:17px}
+.play-btn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(90deg,#75b022,#588a1b);color:#eaffc4;font-weight:700;font-size:16px;padding:12px 30px;border-radius:3px;transition:filter .15s,transform .15s}
+.play-btn:hover{filter:brightness(1.18);transform:translateY(-1px)}
+.hero-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:44px;height:72px;border:none;background:rgba(0,0,0,.35);color:#fff;font-size:26px;line-height:1;transition:background .15s}
+.hero-nav:hover{background:rgba(0,0,0,.6)}
+.hero-prev{left:0;border-radius:0 4px 4px 0}
+.hero-next{right:0;border-radius:4px 0 0 4px}
+.dots{display:flex;justify-content:center;gap:8px;padding:16px 0 6px}
+.dot{width:26px;height:5px;border:none;border-radius:3px;background:rgba(255,255,255,.22);transition:background .2s}
+.dot.active{background:var(--accent)}
+
+/* ===== Sections ===== */
+.section{max-width:1200px;margin:0 auto;padding:38px 20px 8px}
+.section-head{display:flex;align-items:baseline;gap:14px;margin-bottom:18px}
+.section-head h2{font-size:21px;font-weight:700;letter-spacing:.3px}
+.section-head .sub{color:var(--muted);font-size:13.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden;transition:transform .2s ease,box-shadow .2s ease,border-color .2s}
+.card:hover{transform:translateY(-5px);box-shadow:0 16px 38px rgba(0,0,0,.5);border-color:rgba(102,192,244,.45)}
+.card-art{position:relative;aspect-ratio:16/8.2;overflow:hidden}
+.card-art svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .45s ease}
+.card:hover .card-art svg{transform:scale(1.06)}
+.badge-free{position:absolute;top:12px;left:12px;background:var(--green);color:#eaffc4;font-size:12px;font-weight:800;letter-spacing:.6px;padding:4px 10px;border-radius:3px}
+.card-body{padding:20px 22px 22px}
+.card-body h3{font-size:21px;font-weight:700}
+.card-body p{color:#a9b7c6;font-size:14.5px;line-height:1.65;margin-top:8px;min-height:48px}
+.card .tags{margin:14px 0 18px}
+.card-foot{display:flex;align-items:center;justify-content:space-between}
+.card .play-btn{font-size:15px;padding:10px 26px}
+
+/* ===== About band ===== */
+.about{max-width:1200px;margin:44px auto 0;padding:0 20px}
+.about-in{background:linear-gradient(120deg,#1e2c3d,#16202d);border:1px solid var(--line);border-radius:6px;padding:36px 40px;display:flex;gap:34px;align-items:center;flex-wrap:wrap}
+.about-in h2{font-size:25px;font-weight:800;line-height:1.35}
+.about-in h2 em{font-style:normal;color:var(--accent)}
+.about-in p{color:#a9b7c6;font-size:15px;line-height:1.7;max-width:640px;margin-top:10px}
+.stats{display:flex;gap:38px;margin-left:auto}
+.stat{text-align:center}
+.stat b{display:block;font-size:30px;color:#fff}
+.stat span{font-size:12.5px;color:var(--muted);letter-spacing:.5px}
+
+/* ===== Footer ===== */
+footer{margin-top:64px;background:#171a21;border-top:1px solid var(--line)}
+.footer-in{max-width:1200px;margin:0 auto;padding:38px 20px 44px;display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start}
+.footer-logo{font-size:18px;font-weight:800;letter-spacing:2.5px}
+.footer-logo span{color:var(--accent)}
+.footer-in p{color:var(--muted);font-size:13.5px;line-height:1.7;margin-top:10px;max-width:420px}
+.footer-links{margin-left:auto;display:flex;gap:56px}
+.footer-links h4{font-size:13px;letter-spacing:1.2px;color:#c7d5e0;text-transform:uppercase;margin-bottom:12px}
+.footer-links a{display:block;color:var(--muted);font-size:14px;margin-bottom:9px;transition:color .15s}
+.footer-links a:hover{color:#fff}
+.copy{border-top:1px solid var(--line)}
+.copy-in{max-width:1200px;margin:0 auto;padding:16px 20px;color:#5f6b7a;font-size:12.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+/* ===== Responsive ===== */
+@media(max-width:860px){
+  .mainnav{gap:16px;font-size:14px}
+  .slide a{grid-template-columns:1fr}
+  .slide-art{min-height:220px}
+  .slide-info{padding:24px 22px}
+  .slide-info h2{font-size:29px}
+  .hero-nav{width:36px;height:56px}
+  .stats{margin-left:0}
+  .footer-links{margin-left:0}
+}
+@media(max-width:520px){
+  .topbar-in{gap:16px;padding:0 14px}
+  .logo{font-size:17px;letter-spacing:1.6px}
+  .storebar-in{gap:16px;padding:0 14px;font-size:13px}
+  .storebar .free{display:none}
+  .grid{grid-template-columns:1fr}
+  .about-in{padding:28px 22px}
+  .stats{gap:26px}
+}
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">HON<span>O</span>RA</div>
-  <nav><a href="#games">게임</a><a href="#about">소개</a></nav>
+
+<!-- ===== Top bar ===== -->
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="logo" href="#">
+      <span class="mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="1.5" fill="#fff"/><rect x="13" y="3" width="8" height="8" rx="1.5" fill="#fff" opacity=".55"/><rect x="3" y="13" width="8" height="8" rx="1.5" fill="#fff" opacity=".55"/><path d="M16.5 13.5l5 3.5-5 3.5z" fill="#fff"/></svg>
+      </span>
+      PIXEN<span>PLAY</span>
+    </a>
+    <nav class="mainnav">
+      <a href="#games" data-i18n="navGames">게임</a>
+      <a href="#about" data-i18n="navAbout">소개</a>
+    </nav>
+    <div class="topbar-right">
+      <button class="lang-toggle" id="langToggle" type="button">EN</button>
+    </div>
+  </div>
 </header>
-<section class="hero">
-  <h1>정직하게 만든 게임,<br><em>HONORA</em></h1>
-  <p>설치 없이 브라우저에서 바로 플레이하세요.</p>
-</section>
-<section class="games" id="games">
-  <article class="card">
-    <div class="thumb orbit">🪐</div>
-    <div class="body">
-      <span class="tag">물리 퍼즐</span>
-      <h2>Orbit Shot</h2>
-      <p>드래그로 조준해 공을 쏘세요. 별 3개를 모으며 포털에 넣는 20개 레벨 퍼즐.</p>
-      <a class="play" href="games/orbit-shot/">플레이</a>
+
+<!-- ===== Store bar ===== -->
+<div class="storebar">
+  <div class="storebar-in">
+    <a href="#games" data-i18n="storeAll">전체 게임</a>
+    <a href="games/orbit-shot/" data-i18n="storePuzzle">퍼즐</a>
+    <a href="games/little-nova/" data-i18n="storeIdle">방치형</a>
+    <span class="free" data-i18n="storeFree">모든 게임 무료 플레이</span>
+  </div>
+</div>
+
+<!-- ===== Hero carousel ===== -->
+<div class="hero-wrap">
+  <div class="hero" id="hero">
+
+    <!-- Slide 1: Orbit Shot -->
+    <div class="slide active">
+      <a href="games/orbit-shot/">
+        <div class="slide-art" aria-hidden="true">
+          <svg viewBox="0 0 760 420" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <radialGradient id="os-bg" cx="30%" cy="25%" r="90%">
+                <stop offset="0%" stop-color="#2b3a8f"/><stop offset="55%" stop-color="#16215c"/><stop offset="100%" stop-color="#0b1026"/>
+              </radialGradient>
+              <radialGradient id="os-planet" cx="35%" cy="30%" r="80%">
+                <stop offset="0%" stop-color="#8fd0ff"/><stop offset="60%" stop-color="#3a7bd5"/><stop offset="100%" stop-color="#1d3f8f"/>
+              </radialGradient>
+              <radialGradient id="os-portal" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fff6d8"/><stop offset="55%" stop-color="#ffb347"/><stop offset="100%" stop-color="#ff7a3c" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="760" height="420" fill="url(#os-bg)"/>
+            <g fill="#ffffff">
+              <circle cx="60" cy="50" r="2"/><circle cx="150" cy="110" r="1.5" opacity=".7"/><circle cx="250" cy="40" r="2.2"/>
+              <circle cx="360" cy="90" r="1.4" opacity=".6"/><circle cx="470" cy="45" r="2"/><circle cx="580" cy="120" r="1.5" opacity=".7"/>
+              <circle cx="680" cy="60" r="2.2"/><circle cx="720" cy="170" r="1.4" opacity=".6"/><circle cx="90" cy="200" r="1.5" opacity=".7"/>
+              <circle cx="420" cy="160" r="1.3" opacity=".55"/><circle cx="640" cy="250" r="1.6" opacity=".7"/><circle cx="200" cy="300" r="1.4" opacity=".6"/>
+            </g>
+            <circle cx="150" cy="330" r="86" fill="url(#os-planet)"/>
+            <ellipse cx="118" cy="300" rx="34" ry="14" fill="#ffffff" opacity=".22"/>
+            <ellipse cx="182" cy="356" rx="26" ry="10" fill="#0d2a66" opacity=".35"/>
+            <ellipse cx="150" cy="330" rx="128" ry="30" fill="none" stroke="#66c0f4" stroke-width="5" opacity=".55" transform="rotate(-14 150 330)"/>
+            <path d="M 196 268 Q 380 60 596 196" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-dasharray="2 14" stroke-linecap="round" opacity=".9"/>
+            <circle cx="330" cy="152" r="13" fill="#ffd75e"/>
+            <path d="M330 138l3.5 8.5 9 .8-6.8 5.8 2 8.9-7.7-4.9-7.7 4.9 2-8.9-6.8-5.8 9-.8z" fill="#fff3c4"/>
+            <circle cx="452" cy="118" r="11" fill="#ffd75e"/>
+            <path d="M452 106l3 7.3 7.8.7-5.9 5 1.8 7.7-6.7-4.2-6.7 4.2 1.8-7.7-5.9-5 7.8-.7z" fill="#fff3c4"/>
+            <circle cx="620" cy="212" r="58" fill="url(#os-portal)"/>
+            <circle cx="620" cy="212" r="34" fill="none" stroke="#ffd75e" stroke-width="6"/>
+            <circle cx="620" cy="212" r="22" fill="none" stroke="#fff6d8" stroke-width="3" opacity=".85"/>
+            <rect x="470" y="330" width="210" height="16" rx="8" fill="#2e4468"/>
+            <rect x="470" y="330" width="210" height="6" rx="3" fill="#66c0f4" opacity=".8"/>
+            <circle cx="216" cy="252" r="15" fill="#ff8a5c"/>
+            <circle cx="210" cy="246" r="5" fill="#ffd9c4"/>
+          </svg>
+        </div>
+        <div class="slide-info">
+          <span class="kicker" data-i18n="heroKicker1">추천 게임</span>
+          <h2>Orbit Shot</h2>
+          <p data-i18n="orbitDesc">드래그로 조준해 공을 쏘세요. 중력과 반사를 이용해 별 3개를 모으며 포털에 넣는 물리 퍼즐, 20개 레벨.</p>
+          <div class="tags">
+            <span class="tag" data-i18n="tagPuzzle">물리 퍼즐</span>
+            <span class="tag" data-i18n="tagLevels">레벨 20</span>
+            <span class="tag" data-i18n="tagCasual">캐주얼</span>
+          </div>
+          <div class="slide-foot">
+            <span class="price"><b data-i18n="free">무료</b></span>
+            <span class="play-btn" data-i18n="playNow">지금 플레이</span>
+          </div>
+        </div>
+      </a>
     </div>
-  </article>
-  <article class="card">
-    <div class="thumb nova">🌍</div>
-    <div class="body">
-      <span class="tag">방치형 키우기</span>
-      <h2>Little Nova</h2>
-      <p>작은 행성을 클릭해 키우세요. 시설 10종, 업그레이드 20종, 프레스티지까지.</p>
-      <a class="play" href="games/little-nova/">플레이</a>
+
+    <!-- Slide 2: Little Nova -->
+    <div class="slide">
+      <a href="games/little-nova/">
+        <div class="slide-art" aria-hidden="true">
+          <svg viewBox="0 0 760 420" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <radialGradient id="ln-bg" cx="70%" cy="22%" r="95%">
+                <stop offset="0%" stop-color="#5b2a86"/><stop offset="55%" stop-color="#2c1650"/><stop offset="100%" stop-color="#120a2b"/>
+              </radialGradient>
+              <radialGradient id="ln-planet" cx="36%" cy="30%" r="82%">
+                <stop offset="0%" stop-color="#a8f0c8"/><stop offset="45%" stop-color="#3ecf8e"/><stop offset="100%" stop-color="#14705c"/>
+              </radialGradient>
+            </defs>
+            <rect width="760" height="420" fill="url(#ln-bg)"/>
+            <g fill="#ffffff">
+              <circle cx="70" cy="60" r="2"/><circle cx="180" cy="40" r="1.5" opacity=".7"/><circle cx="300" cy="95" r="2.2"/>
+              <circle cx="440" cy="50" r="1.4" opacity=".6"/><circle cx="560" cy="110" r="2"/><circle cx="690" cy="55" r="1.6" opacity=".8"/>
+              <circle cx="720" cy="190" r="1.4" opacity=".6"/><circle cx="110" cy="180" r="1.5" opacity=".7"/><circle cx="240" cy="330" r="1.4" opacity=".6"/>
+              <circle cx="660" cy="330" r="1.8" opacity=".8"/><circle cx="500" cy="360" r="1.3" opacity=".55"/>
+            </g>
+            <ellipse cx="380" cy="216" rx="252" ry="66" fill="none" stroke="#b78cff" stroke-width="2" stroke-dasharray="3 9" opacity=".65"/>
+            <ellipse cx="380" cy="216" rx="196" ry="50" fill="none" stroke="#66c0f4" stroke-width="2" stroke-dasharray="3 9" opacity=".5"/>
+            <circle cx="380" cy="216" r="112" fill="url(#ln-planet)"/>
+            <path d="M300 150q44-30 88-8-6 34-46 40-40 5-42-32z" fill="#2f9e6e" opacity=".85"/>
+            <path d="M420 262q40-14 62 12-16 30-52 26-26-4-10-38z" fill="#2f9e6e" opacity=".8"/>
+            <path d="M322 288q26-10 42 6-12 22-36 18-18-4-6-24z" fill="#57c98b" opacity=".85"/>
+            <ellipse cx="332" cy="158" rx="42" ry="16" fill="#ffffff" opacity=".28"/>
+            <ellipse cx="380" cy="216" rx="168" ry="38" fill="none" stroke="#ffd75e" stroke-width="7" opacity=".8" transform="rotate(-10 380 216)"/>
+            <circle cx="142" cy="150" r="24" fill="#c9d4e8"/>
+            <circle cx="134" cy="142" r="6" fill="#9fb0cc"/><circle cx="152" cy="160" r="4" fill="#9fb0cc"/>
+            <circle cx="622" cy="128" r="17" fill="#ffb3c8"/>
+            <circle cx="617" cy="122" r="4" fill="#e58aa5"/>
+            <circle cx="586" cy="308" r="13" fill="#a8d8ff"/>
+            <g fill="#ffd75e">
+              <path d="M196 262l2.6 6.4 6.9.6-5.2 4.5 1.6 6.7-5.9-3.7-5.9 3.7 1.6-6.7-5.2-4.5 6.9-.6z"/>
+              <path d="M540 196l2.2 5.4 5.8.5-4.4 3.8 1.4 5.7-5-3.2-5 3.2 1.4-5.7-4.4-3.8 5.8-.5z"/>
+              <path d="M468 96l2 4.9 5.3.5-4 3.4 1.2 5.2-4.5-2.9-4.5 2.9 1.2-5.2-4-3.4 5.3-.5z"/>
+            </g>
+          </svg>
+        </div>
+        <div class="slide-info">
+          <span class="kicker" data-i18n="heroKicker2">인기 게임</span>
+          <h2>Little Nova</h2>
+          <p data-i18n="novaDesc">작은 행성을 클릭해 키우세요. 시설 10종, 업그레이드 20종, 업적과 프레스티지까지. 오프라인 수익도 쌓입니다.</p>
+          <div class="tags">
+            <span class="tag" data-i18n="tagIdle">방치형</span>
+            <span class="tag" data-i18n="tagClicker">클리커</span>
+            <span class="tag" data-i18n="tagCasual2">캐주얼</span>
+          </div>
+          <div class="slide-foot">
+            <span class="price"><b data-i18n="free2">무료</b></span>
+            <span class="play-btn" data-i18n="playNow2">지금 플레이</span>
+          </div>
+        </div>
+      </a>
     </div>
-  </article>
+
+    <button class="hero-nav hero-prev" id="heroPrev" type="button" aria-label="Previous">&#8249;</button>
+    <button class="hero-nav hero-next" id="heroNext" type="button" aria-label="Next">&#8250;</button>
+  </div>
+  <div class="dots" id="heroDots"></div>
+</div>
+
+<!-- ===== Game grid ===== -->
+<section class="section" id="games">
+  <div class="section-head">
+    <h2 data-i18n="allGames">전체 게임</h2>
+    <span class="sub" data-i18n="allGamesSub">설치 없이 브라우저에서 바로 플레이</span>
+  </div>
+  <div class="grid">
+
+    <article class="card">
+      <div class="card-art" aria-hidden="true">
+        <svg viewBox="0 0 640 328" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="co-bg" cx="28%" cy="22%" r="95%">
+              <stop offset="0%" stop-color="#2b3a8f"/><stop offset="100%" stop-color="#0b1026"/>
+            </radialGradient>
+            <radialGradient id="co-portal" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fff6d8"/><stop offset="55%" stop-color="#ffb347"/><stop offset="100%" stop-color="#ff7a3c" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="640" height="328" fill="url(#co-bg)"/>
+          <g fill="#ffffff">
+            <circle cx="50" cy="42" r="2"/><circle cx="160" cy="86" r="1.5" opacity=".7"/><circle cx="280" cy="36" r="2"/>
+            <circle cx="400" cy="74" r="1.4" opacity=".6"/><circle cx="540" cy="44" r="2"/><circle cx="600" cy="130" r="1.5" opacity=".7"/>
+          </g>
+          <circle cx="118" cy="258" r="68" fill="#3a7bd5"/>
+          <ellipse cx="94" cy="234" rx="26" ry="11" fill="#ffffff" opacity=".25"/>
+          <ellipse cx="118" cy="258" rx="100" ry="23" fill="none" stroke="#66c0f4" stroke-width="4" opacity=".55" transform="rotate(-14 118 258)"/>
+          <path d="M 156 206 Q 310 44 496 152" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round" opacity=".9"/>
+          <circle cx="268" cy="116" r="11" fill="#ffd75e"/>
+          <circle cx="380" cy="92" r="9" fill="#ffd75e"/>
+          <circle cx="520" cy="168" r="46" fill="url(#co-portal)"/>
+          <circle cx="520" cy="168" r="27" fill="none" stroke="#ffd75e" stroke-width="5"/>
+          <circle cx="176" cy="192" r="12" fill="#ff8a5c"/>
+          <rect x="392" y="262" width="168" height="13" rx="6" fill="#2e4468"/>
+          <rect x="392" y="262" width="168" height="5" rx="2.5" fill="#66c0f4" opacity=".8"/>
+        </svg>
+        <span class="badge-free" data-i18n="badgeFree1">무료</span>
+      </div>
+      <div class="card-body">
+        <h3>Orbit Shot</h3>
+        <p data-i18n="orbitCard">드래그로 조준해 공을 쏘세요. 별 3개를 모으며 포털에 넣는 20개 레벨 물리 퍼즐.</p>
+        <div class="tags">
+          <span class="tag" data-i18n="tagPuzzle2">물리 퍼즐</span>
+          <span class="tag" data-i18n="tagLevels2">레벨 20</span>
+          <span class="tag" data-i18n="tagCasual3">캐주얼</span>
+        </div>
+        <div class="card-foot">
+          <span class="price"><b data-i18n="free3">무료</b></span>
+          <a class="play-btn" href="games/orbit-shot/" data-i18n="play1">플레이</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-art" aria-hidden="true">
+        <svg viewBox="0 0 640 328" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="cn-bg" cx="72%" cy="20%" r="95%">
+              <stop offset="0%" stop-color="#5b2a86"/><stop offset="100%" stop-color="#120a2b"/>
+            </radialGradient>
+            <radialGradient id="cn-planet" cx="36%" cy="30%" r="82%">
+              <stop offset="0%" stop-color="#a8f0c8"/><stop offset="45%" stop-color="#3ecf8e"/><stop offset="100%" stop-color="#14705c"/>
+            </radialGradient>
+          </defs>
+          <rect width="640" height="328" fill="url(#cn-bg)"/>
+          <g fill="#ffffff">
+            <circle cx="60" cy="48" r="2"/><circle cx="180" cy="34" r="1.5" opacity=".7"/><circle cx="320" cy="76" r="2"/>
+            <circle cx="470" cy="42" r="1.4" opacity=".6"/><circle cx="580" cy="90" r="1.8" opacity=".8"/><circle cx="90" cy="150" r="1.4" opacity=".6"/>
+          </g>
+          <ellipse cx="320" cy="168" rx="206" ry="54" fill="none" stroke="#b78cff" stroke-width="2" stroke-dasharray="3 9" opacity=".65"/>
+          <circle cx="320" cy="168" r="92" fill="url(#cn-planet)"/>
+          <path d="M254 114q36-24 72-6-5 28-38 32-32 4-34-26z" fill="#2f9e6e" opacity=".85"/>
+          <path d="M352 206q32-11 50 10-13 24-42 20-21-3-8-30z" fill="#2f9e6e" opacity=".8"/>
+          <ellipse cx="282" cy="122" rx="34" ry="13" fill="#ffffff" opacity=".28"/>
+          <ellipse cx="320" cy="168" rx="138" ry="31" fill="none" stroke="#ffd75e" stroke-width="6" opacity=".8" transform="rotate(-10 320 168)"/>
+          <circle cx="118" cy="118" r="19" fill="#c9d4e8"/>
+          <circle cx="111" cy="112" r="5" fill="#9fb0cc"/>
+          <circle cx="520" cy="102" r="14" fill="#ffb3c8"/>
+          <circle cx="492" cy="240" r="11" fill="#a8d8ff"/>
+          <path d="M168 214l2.4 5.9 6.4.6-4.8 4.1 1.5 6.2-5.5-3.4-5.5 3.4 1.5-6.2-4.8-4.1 6.4-.6z" fill="#ffd75e"/>
+        </svg>
+        <span class="badge-free" data-i18n="badgeFree2">무료</span>
+      </div>
+      <div class="card-body">
+        <h3>Little Nova</h3>
+        <p data-i18n="novaCard">작은 행성을 클릭해 키우세요. 시설 10종, 업그레이드 20종, 프레스티지까지.</p>
+        <div class="tags">
+          <span class="tag" data-i18n="tagIdle2">방치형</span>
+          <span class="tag" data-i18n="tagClicker2">클리커</span>
+          <span class="tag" data-i18n="tagCasual4">캐주얼</span>
+        </div>
+        <div class="card-foot">
+          <span class="price"><b data-i18n="free4">무료</b></span>
+          <a class="play-btn" href="games/little-nova/" data-i18n="play2">플레이</a>
+        </div>
+      </div>
+    </article>
+
+  </div>
 </section>
-<footer id="about">
-  HONORA — honest games, made with passion.<br>
-  © 2026 HONORA
+
+<!-- ===== About ===== -->
+<section class="about" id="about">
+  <div class="about-in">
+    <div>
+      <h2 data-i18n="aboutTitle">정직하게 만든 게임, <em>PIXENPLAY</em></h2>
+      <p data-i18n="aboutDesc">과장 없이, 실제로 재미있는 것만 만듭니다. 모든 게임은 설치 없이 브라우저에서 바로 플레이할 수 있고, 기록은 내 기기에 저장됩니다.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>2</b><span data-i18n="statGames">게임</span></div>
+      <div class="stat"><b>20</b><span data-i18n="statLevels">퍼즐 레벨</span></div>
+      <div class="stat"><b>0</b><span data-i18n="statPrice">원 · 전부 무료</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Footer ===== -->
+<footer>
+  <div class="footer-in">
+    <div>
+      <div class="footer-logo">PIXEN<span>PLAY</span></div>
+      <p data-i18n="footerDesc">PIXENPLAY는 정직하게 만든 브라우저 게임을 선보입니다. honest games, made with passion.</p>
+    </div>
+    <div class="footer-links">
+      <div>
+        <h4 data-i18n="footerGames">게임</h4>
+        <a href="games/orbit-shot/">Orbit Shot</a>
+        <a href="games/little-nova/">Little Nova</a>
+      </div>
+      <div>
+        <h4 data-i18n="footerInfo">안내</h4>
+        <a href="#about" data-i18n="footerAbout">소개</a>
+        <a href="#games" data-i18n="footerAll">전체 게임</a>
+      </div>
+    </div>
+  </div>
+  <div class="copy">
+    <div class="copy-in">
+      <span>© 2026 PIXENPLAY</span>
+      <span data-i18n="copyNote">모든 게임은 브라우저에서 무료로 플레이할 수 있습니다.</span>
+    </div>
+  </div>
 </footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ===== Hero carousel ===== */
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var dotsWrap = document.getElementById("heroDots");
+  var hero = document.getElementById("hero");
+  var current = 0, timer = null, DELAY = 5000;
+
+  slides.forEach(function(_, i){
+    var d = document.createElement("button");
+    d.type = "button";
+    d.className = "dot" + (i === 0 ? " active" : "");
+    d.setAttribute("aria-label", "Slide " + (i + 1));
+    d.addEventListener("click", function(){ go(i); restart(); });
+    dotsWrap.appendChild(d);
+  });
+  var dots = Array.prototype.slice.call(dotsWrap.children);
+
+  function go(i){
+    current = (i + slides.length) % slides.length;
+    slides.forEach(function(s, j){ s.classList.toggle("active", j === current); });
+    dots.forEach(function(d, j){ d.classList.toggle("active", j === current); });
+  }
+  function restart(){
+    if (timer) clearInterval(timer);
+    timer = setInterval(function(){ go(current + 1); }, DELAY);
+  }
+  document.getElementById("heroPrev").addEventListener("click", function(){ go(current - 1); restart(); });
+  document.getElementById("heroNext").addEventListener("click", function(){ go(current + 1); restart(); });
+  hero.addEventListener("mouseenter", function(){ if (timer) clearInterval(timer); });
+  hero.addEventListener("mouseleave", restart);
+  restart();
+
+  /* ===== Language toggle ===== */
+  var EN = {
+    navGames:"Games", navAbout:"About",
+    storeAll:"All Games", storePuzzle:"Puzzle", storeIdle:"Idle",
+    storeFree:"All games free to play",
+    heroKicker1:"Featured", heroKicker2:"Popular",
+    orbitDesc:"Drag to aim and launch. Use gravity and bounces to collect 3 stars and reach the portal across 20 physics-puzzle levels.",
+    novaDesc:"Click to grow a little planet. 10 facilities, 20 upgrades, achievements and prestige. Offline earnings included.",
+    tagPuzzle:"Physics Puzzle", tagLevels:"20 Levels", tagCasual:"Casual",
+    tagIdle:"Idle", tagClicker:"Clicker", tagCasual2:"Casual",
+    free:"Free", free2:"Free", playNow:"Play Now", playNow2:"Play Now",
+    allGames:"All Games", allGamesSub:"Play instantly in your browser, no install",
+    badgeFree1:"FREE", badgeFree2:"FREE",
+    orbitCard:"Drag to aim and launch. A 20-level physics puzzle: collect 3 stars and reach the portal.",
+    novaCard:"Click to grow a little planet. 10 facilities, 20 upgrades, and prestige.",
+    tagPuzzle2:"Physics Puzzle", tagLevels2:"20 Levels", tagCasual3:"Casual",
+    tagIdle2:"Idle", tagClicker2:"Clicker", tagCasual4:"Casual",
+    free3:"Free", free4:"Free", play1:"Play", play2:"Play",
+    aboutTitle:'Honest games, <em>PIXENPLAY</em>',
+    aboutDesc:"No exaggeration — just games that are actually fun. Every game plays instantly in your browser, and your records stay on your device.",
+    statGames:"Games", statLevels:"Puzzle Levels", statPrice:"KRW · All Free",
+    footerDesc:"PIXENPLAY presents honest browser games. Honest games, made with passion.",
+    footerGames:"Games", footerInfo:"Info", footerAbout:"About", footerAll:"All Games",
+    copyNote:"All games are free to play in your browser."
+  };
+  var nodes = Array.prototype.slice.call(document.querySelectorAll("[data-i18n]"));
+  var KO = {};
+  nodes.forEach(function(n){ KO[n.getAttribute("data-i18n")] = n.innerHTML; });
+
+  var lang = "ko";
+  try { lang = localStorage.getItem("pixenplay-lang") || "ko"; } catch(e){}
+  var toggle = document.getElementById("langToggle");
+
+  function applyLang(next){
+    lang = next;
+    var dict = lang === "en" ? EN : KO;
+    nodes.forEach(function(n){
+      var key = n.getAttribute("data-i18n");
+      if (dict[key] !== undefined) n.innerHTML = dict[key];
+    });
+    document.documentElement.lang = lang;
+    toggle.textContent = lang === "en" ? "한국어" : "EN";
+    try { localStorage.setItem("pixenplay-lang", lang); } catch(e){}
+  }
+  toggle.addEventListener("click", function(){ applyLang(lang === "en" ? "ko" : "en"); });
+  if (lang === "en") applyLang("en");
+})();
+</script>
 </body>
 </html>
